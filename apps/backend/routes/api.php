@@ -33,4 +33,6 @@ Route::middleware('auth:api')->group(function () {
     require __DIR__ . '/sitioPublico/sitioPublico.php';
     require __DIR__ . '/roles/roles.php';
     require __DIR__ . '/permisos/permisos.php';
+    require __DIR__ . '/clientes/clientes.php';
+    require __DIR__ . '/inventario/inventario.php';
 });

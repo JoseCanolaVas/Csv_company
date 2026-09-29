@@ -17,6 +17,14 @@ class VentaController extends Controller
         protected VentaRepository $ventaRepository
     ) {}
 
+    public function revertir(Request $request, \App\Http\Modules\Ventas\Models\Venta $venta): JsonResponse
+    {
+        return response()->json($this->ventaService->revertir($venta, $request->all(), $request->user()->id));
+    }
+    public function devolver(Request $request, \App\Http\Modules\Ventas\Models\Venta $venta): JsonResponse
+    {
+        return response()->json($this->ventaService->confirmarDevolucion($venta, $request->all(), $request->user()->id));
+    }
     public function listarVentas(Request $request): JsonResponse
     {
         try {

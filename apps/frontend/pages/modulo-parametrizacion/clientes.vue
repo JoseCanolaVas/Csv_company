@@ -1,0 +1,867 @@
+<template>
+    <div class="clients-workspace">
+        <header class="page-heading">
+            <div>
+                <span class="eyebrow">SOFTNOVA / RELACIONES COMERCIALES</span>
+                <h2>Clientes y cartera<span class="heading-dot">.</span></h2>
+                <p>Conoce a tus clientes. Mantén sus cuentas al día.</p>
+            </div>
+            <v-btn v-if="$can('clientes.crear')" color="primary" depressed rounded large @click="editar()"><v-icon left
+                    size="20">mdi-account-plus-outline</v-icon>Nuevo cliente</v-btn>
+        </header>
+        <div class="client-metrics">
+            <article class="metric-card">
+                <div class="metric-top">
+                    <span>Tu comunidad</span>
+                    <div class="metric-icon">
+                        <v-icon color="primary" size="22">mdi-account-group-outline</v-icon>
+                    </div>
+                </div>
+                <strong>{{ cargando ? '—' : clientes.length }}</strong>
+                <p>Clientes registrados</p>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top">
+                    <span>Relaciones activas</span>
+                    <div class="metric-icon teal">
+                        <v-icon color="teal" size="22">mdi-account-check-outline</v-icon>
+                    </div>
+                </div>
+                <strong>{{cargando ? '—' : clientes.filter((c) => c.activo).length}}</strong>
+                <p>Disponibles para nuevas ventas</p>
+            </article>
+            <article class="metric-card balance-card">
+                <div class="metric-top">
+                    <span>Cartera por cobrar</span>
+                    <div class="metric-icon"><v-icon color="white" size="22">mdi-wallet-outline</v-icon></div>
+                </div>
+                <strong>{{ cargando ? '—' : dinero(saldoTotal) }}</strong>
+                <p>Saldo pendiente de tus clientes</p>
+            </article>
+        </div>
+        <v-card outlined class="panel-card directory-card">
+            <div class="directory-heading">
+                <div>
+                    <h3>
+                        Directorio de clientes <span class="count-pill">{{ filtrados.length }}</span>
+                    </h3>
+                    <p>Contactos, préstamos y movimientos de cada cliente.</p>
+                </div>
+                <v-btn text small color="primary" :loading="cargando" @click="cargar"><v-icon left
+                        small>mdi-refresh</v-icon>Actualizar</v-btn>
+            </div>
+            <div class="directory-filters">
+                <v-text-field v-model="buscar" class="panel-search" placeholder="Buscar nombre, documento o teléfono…"
+                    aria-label="Buscar clientes" outlined rounded dense hide-details clearable
+                    prepend-inner-icon="mdi-magnify" /><v-select v-model="filtro" :items="filtros" class="status-filter"
+                    label="Mostrar" outlined rounded dense hide-details />
+            </div>
+            <v-alert v-if="error" type="error" text class="mx-6">{{ error }}<v-btn text
+                    @click="cargar">Reintentar</v-btn></v-alert>
+            <v-data-table class="panel-table" :headers="headers" :items="filtrados" :loading="cargando"
+                loading-text="Cargando clientes…" :footer-props="{ 'items-per-page-text': 'Clientes por página' }">
+                <template v-slot:item.nombre="{ item }">
+                    <div class="client-identity">
+                        <span class="client-avatar">{{ (item.nombre || '').slice(0, 1)
+                        }}{{ (item.apellido || '').slice(0, 1) }}</span>
+                        <div>
+                            <strong>{{ item.nombre }} {{ item.apellido }}</strong><small>{{ item.email || 'Sin correo registrado' }}</small>
+                        </div>
+                    </div>
+                </template>
+                <template v-slot:item.telefono="{ item }"><span class="contact-value">{{ item.telefono || '—'
+                        }}</span></template>
+                <template v-slot:item.activo="{ item }"><span class="status-badge"
+                        :class="{ inactive: !item.activo }"><i />{{ item.activo ? 'Activo' : 'Inactivo'
+                        }}</span></template>
+                <template v-slot:item.prestamos_sum_saldo="{ item }">
+                    <div class="balance-value" :class="{ owed: Number(item.prestamos_sum_saldo) > 0 }">
+                        {{ dinero(item.prestamos_sum_saldo)
+                        }}<small>{{
+                            Number(item.prestamos_sum_saldo) > 0 ? 'Pendiente de pago' : 'Sin saldo pendiente'
+                            }}</small>
+                    </div>
+                </template>
+                <template v-slot:item.acciones="{ item }">
+                    <div class="row-actions">
+                        <v-btn small rounded depressed color="#eef4fc" class="account-button" @click="ver(item)">Ver
+                            cuenta<v-icon right small>mdi-arrow-top-right</v-icon></v-btn><v-tooltip bottom><template
+                                #activator="{ on, attrs }"><v-btn v-if="$can('clientes.editar')" icon small
+                                    color="primary" aria-label="Editar cliente" v-bind="attrs" v-on="on"
+                                    @click="editar(item)"><v-icon
+                                        size="19">mdi-pencil-outline</v-icon></v-btn></template><span>Editar
+                                cliente</span></v-tooltip><v-tooltip bottom><template #activator="{ on, attrs }"><v-btn
+                                    v-if="item.activo && $can('ventas.ver')" icon small color="teal"
+                                    aria-label="Nueva venta" v-bind="attrs" v-on="on"
+                                    :to="{ path: '/modulo-parametrizacion/pos', query: { cliente: item.id } }"><v-icon
+                                        size="19">mdi-cart-plus</v-icon></v-btn></template><span>Crear venta en
+                                POS</span></v-tooltip>
+                    </div>
+                </template>
+                <template #no-data>
+                    <div class="clients-empty">
+                        <v-icon size="44" color="blue-grey lighten-2">mdi-account-search-outline</v-icon>
+                        <h3>
+                            {{
+                                buscar || filtro !== 'todos'
+                                    ? 'No encontramos coincidencias'
+                                    : 'Tu primer cliente empieza aquí'
+                            }}
+                        </h3>
+                        <p>
+                            {{
+                                buscar || filtro !== 'todos'
+                                    ? 'Prueba otro nombre o cambia los filtros.'
+                                    : 'Registra un cliente para gestionar sus compras y préstamos.'
+                            }}
+                        </p>
+                        <v-btn v-if="!buscar && filtro === 'todos' && $can('clientes.crear')" text color="primary"
+                            @click="editar()">Crear cliente<v-icon right small>mdi-arrow-right</v-icon></v-btn>
+                    </div>
+                </template>
+            </v-data-table>
+        </v-card>
+        <v-dialog v-model="modal" max-width="650" persistent>
+            <ModalClientes v-if="modal" :cliente-seleccionado="seleccionado" @close="modal = false" @saved="guardado" />
+        </v-dialog>
+        <v-dialog v-model="modalDetalle" max-width="1050" scrollable><v-card class="client-detail-card"><v-card-title>{{
+            detalle
+                ? detalle.nombre + ' ' + detalle.apellido : 'Historial del cliente'
+                    }}<v-spacer /><v-btn icon aria-label="Cerrar"
+                        @click="modalDetalle = false"><v-icon>mdi-close</v-icon></v-btn></v-card-title><v-card-text><v-progress-linear
+                        v-if="cargandoDetalle" indeterminate /><v-alert v-if="errorDetalle" type="error" text>{{
+                            errorDetalle
+                        }}<v-btn text @click="ver(seleccionado)">Reintentar</v-btn></v-alert><template v-if="detalle">
+                        <p>{{ detalle.identificacion }} · {{ detalle.telefono || 'Sin teléfono' }}</p>
+                        <v-alert type="info" text>Saldo pendiente:
+                            <strong>{{
+                                dinero(detalle.prestamos.reduce((s, p) => s + Number(p.saldo), 0))
+                                }}</strong></v-alert>
+                        <div class="d-flex flex-wrap align-center mb-3">
+                            <div>
+                                <h3>Préstamos y créditos</h3>
+                                <p class="section-caption">
+                                    Consulta el saldo y registra los abonos de cada préstamo.
+                                </p>
+                            </div>
+                            <v-spacer /><v-btn v-if="detalle.activo && $can('prestamos.crear')" rounded depressed
+                                color="primary" @click="
+                                    prestamoEditar = null
+                                modalPrestamo = true
+                                    "><v-icon left>mdi-plus</v-icon>Registrar préstamo</v-btn>
+                        </div>
+                        <v-data-table :headers="prestamoHeaders" :items="detalle.prestamos"
+                            no-data-text="Este cliente no tiene préstamos." :items-per-page="5"><template
+                                v-slot:item.monto="{ item }">{{ dinero(item.monto) }}</template><template
+                                v-slot:item.total_pagar="{ item }">{{
+                                    dinero(item.total_pagar)
+                                }}</template><template v-slot:item.saldo="{ item }">{{ dinero(item.saldo)
+                                }}</template><template v-slot:item.estado="{ item }"><v-chip small outlined :color="item.estado === 'pagado'
+                                    ? 'success'
+                                    : vencido(item)
+                                        ? 'error'
+                                        : 'warning'
+                                    ">{{ vencido(item) ? 'Vencido' : item.estado }}</v-chip></template><template
+                                v-slot:item.acciones="{ item }"><v-btn small text color="primary"
+                                    @click="historial = item">Historial</v-btn><v-btn
+                                    v-if="item.estado === 'pendiente' && $can('prestamos.editar')" small text
+                                    color="primary" @click="
+                                        prestamoEditar = item
+                                    modalPrestamo = true
+                                        "><v-icon left small>mdi-pencil-outline</v-icon>Editar</v-btn><v-btn v-if="
+                                            item.estado === 'pendiente' &&
+                                            Number(item.saldo) > 0 &&
+                                            $can('prestamos.abonar')
+                                        " small rounded depressed color="success"
+                                    @click="abrirAbono(item)">Abonar</v-btn></template></v-data-table>
+                        <h3 class="mt-6 mb-3">Historial de compras</h3>
+                        <v-data-table :headers="ventaHeaders" :items="detalle.ventas" :items-per-page="5"
+                            no-data-text="No hay compras asociadas."><template
+                                v-slot:item.devolucion_pendiente="{ item }">{{
+                                    dinero(item.devolucion_pendiente)
+                                }}</template><template v-slot:item.total="{ item }">{{ dinero(item.total)
+                                }}</template><template v-slot:item.created_at="{ item }">{{
+                                    fecha(item.created_at)
+                                }}</template>
+                        </v-data-table>
+
+                        <v-alert type="primary" text><b>Deuda total Tienda: </b>{{ sumaTotal }}</v-alert>
+
+                    </template>
+                </v-card-text></v-card></v-dialog>
+        <v-dialog :value="!!historial" max-width="650" @input="!$event && (historial = null)"><v-card
+                v-if="historial"><v-card-title>Abonos del préstamo #{{ historial.id }}<v-spacer /><v-btn icon
+                        aria-label="Cerrar historial"
+                        @click="historial = null"><v-icon>mdi-close</v-icon></v-btn></v-card-title><v-card-text>
+                    <p>Cuotas: {{ historial.cuotas }} · Interés registrado: {{ historial.interes }}%</p>
+                    <v-list v-if="historial.abonos.length"><v-list-item v-for="a in historial.abonos"
+                            :key="a.id"><v-list-item-content><v-list-item-title>{{ dinero(a.monto) }} · {{ a.metodo_pago
+                                    }}</v-list-item-title><v-list-item-subtitle>{{ fecha(a.created_at) }} ·
+                                    {{ a.observaciones || 'Sin observaciones'
+                                    }}</v-list-item-subtitle></v-list-item-content></v-list-item></v-list><v-alert
+                        v-else text type="info">Aún no hay abonos.</v-alert>
+                </v-card-text></v-card></v-dialog>
+        <v-dialog v-model="modalPrestamo" max-width="650" persistent>
+            <ModalPrestamo v-if="modalPrestamo && detalle" :cliente="detalle" :prestamo="prestamoEditar"
+                @close="modalPrestamo = false" @saved="prestamoGuardado" />
+        </v-dialog>
+        <v-dialog v-model="modalAbono" max-width="520" persistent><v-card><v-card-title>Registrar
+                    abono</v-card-title><v-card-text><v-form ref="abonoForm" @submit.prevent="abonar">
+                        <p>Saldo: {{ dinero(prestamo && prestamo.saldo) }}</p>
+                        <v-alert v-if="errorAbono" type="error" text>{{ errorAbono }}</v-alert><v-text-field
+                            v-model="abono.monto" label="Valor del abono" type="number" min="0.01" step="0.01" outlined
+                            rounded dense :rules="[
+                                (v) =>
+                                    (Number(v) > 0 && Number(v) <= Number(prestamo && prestamo.saldo)) ||
+                                    'Ingresa un valor válido, sin superar el saldo',
+                            ]" /><v-select v-model="abono.metodo_pago"
+                            :items="['efectivo', 'transferencia', 'tarjeta', 'mixto', 'otro']" label="Método de pago"
+                            outlined rounded dense /><v-textarea v-model.trim="abono.observaciones"
+                            label="Observaciones" outlined rounded rows="2"
+                            maxlength="1000" /><v-card-actions><v-spacer /><v-btn text :disabled="abonando"
+                                @click="modalAbono = false">Cancelar</v-btn><v-btn type="submit" color="success" rounded
+                                depressed :loading="abonando">Confirmar abono</v-btn></v-card-actions>
+                    </v-form></v-card-text></v-card></v-dialog>
+    </div>
+</template>
+<script>
+import ModalPrestamo from '~/components/modulo-parametrizacion/clientes/modalPrestamo.vue'
+import ModalClientes from '~/components/modulo-parametrizacion/clientes/modalClientes.vue'
+export default {
+    layout: 'parametrizacion',
+    components: { ModalClientes, ModalPrestamo },
+    data: () => ({
+        clientes: [],
+        buscar: '',
+        filtro: 'todos',
+        cargando: false,
+        error: '',
+        modal: false,
+        seleccionado: {},
+        modalDetalle: false,
+        detalle: null,
+        cargandoDetalle: false,
+        errorDetalle: '',
+        request: 0,
+        historial: null,
+        modalPrestamo: false,
+        prestamoEditar: null,
+        modalAbono: false,
+        prestamo: null,
+        abono: {},
+        abonando: false,
+        errorAbono: '',
+        filtros: [
+            { text: 'Todos', value: 'todos' },
+            { text: 'Activos', value: 'activos' },
+            { text: 'Inactivos', value: 'inactivos' },
+            { text: 'Con saldo', value: 'saldo' },
+        ],
+        headers: [
+            { text: 'Cliente', value: 'nombre' },
+            { text: 'Identificación', value: 'identificacion' },
+            { text: 'Teléfono', value: 'telefono' },
+            { text: 'Estado', value: 'activo' },
+            { text: 'Saldo', value: 'prestamos_sum_saldo' },
+            { text: 'Acciones', value: 'acciones', sortable: false },
+        ],
+        prestamoHeaders: [
+            { text: 'N.º', value: 'id' },
+            { text: 'Fecha', value: 'fecha_prestamo' },
+            { text: 'Capital', value: 'monto' },
+            { text: 'Interés %', value: 'interes' },
+            { text: 'Total pactado', value: 'total_pagar' },
+            { text: 'Saldo', value: 'saldo' },
+            { text: 'Vencimiento', value: 'fecha_vencimiento' },
+            { text: 'Estado', value: 'estado' },
+            { text: 'Acciones', value: 'acciones', sortable: false },
+        ],
+        ventaHeaders: [
+            { text: 'Venta', value: 'codigo' },
+            { text: 'Fecha', value: 'created_at' },
+            { text: 'Pago', value: 'metodo_pago' },
+            { text: 'Estado', value: 'estado' },
+            { text: 'Devolución pendiente', value: 'devolucion_pendiente' },
+            { text: 'Total', value: 'total' },
+        ],
+    }),
+    computed: {
+
+        sumaTotal() {
+            const deuda = (this.detalle?.ventas || [])
+                .filter(v => v.metodo_pago !== 'efectivo')
+                .reduce((s, v) => s + Number(v.total || 0), 0);
+
+            return this.dinero(deuda);
+        },
+
+        saldoTotal() {
+            return this.clientes.reduce((s, c) => s + Number(c.prestamos_sum_saldo || 0), 0)
+        },
+        filtrados() {
+            const q = String(this.buscar || '').toLowerCase()
+            return this.clientes.filter(
+                (c) =>
+                    [`${c.nombre} ${c.apellido}`, c.identificacion, c.telefono, c.email].some((v) =>
+                        String(v || '')
+                            .toLowerCase()
+                            .includes(q)
+                    ) &&
+                    (this.filtro === 'todos' ||
+                        (this.filtro === 'activos' && c.activo) ||
+                        (this.filtro === 'inactivos' && !c.activo) ||
+                        (this.filtro === 'saldo' && Number(c.prestamos_sum_saldo) > 0))
+            )
+        },
+    },
+    mounted() {
+        this.cargar()
+    },
+    methods: {
+        async prestamoGuardado() {
+            this.modalPrestamo = false
+            await Promise.all([this.ver(this.seleccionado), this.cargar()])
+        },
+        dinero(v) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                maximumFractionDigits: 2,
+            }).format(Number(v || 0))
+        },
+        fecha(v) {
+            return new Date(v).toLocaleString('es-CO')
+        },
+        vencido(p) {
+            return p.estado === 'pendiente' && new Date(p.fecha_vencimiento + 'T23:59:59') < new Date()
+        },
+        async cargar() {
+            this.cargando = true
+            this.error = ''
+            try {
+                this.clientes = (await this.$axios.get('/clientes/listar')).data
+            } catch (e) {
+                this.error = 'No se pudieron cargar los clientes.'
+            } finally {
+                this.cargando = false
+            }
+        },
+        editar(c = {}) {
+            this.seleccionado = { ...c }
+            this.modal = true
+        },
+        guardado() {
+            this.modal = false
+            this.cargar()
+        },
+        async ver(c) {
+            const n = ++this.request
+            this.seleccionado = c
+            this.modalDetalle = true
+            this.detalle = null
+            this.errorDetalle = ''
+            this.cargandoDetalle = true
+            try {
+                const { data } = await this.$axios.get(`/clientes/${c.id}`)
+                if (n === this.request) this.detalle = data
+            } catch (e) {
+                if (n === this.request) this.errorDetalle = 'No se pudo cargar el historial.'
+            } finally {
+                if (n === this.request) this.cargandoDetalle = false
+            }
+        },
+        abrirAbono(p) {
+            this.prestamo = p
+            this.abono = {
+                monto: '',
+                metodo_pago: 'efectivo',
+                observaciones: '',
+                referencia: crypto.randomUUID(),
+            }
+            this.errorAbono = ''
+            this.modalAbono = true
+            this.$nextTick(() => this.$refs.abonoForm?.resetValidation())
+        },
+        async abonar() {
+            if (this.abonando || !this.$refs.abonoForm.validate()) return
+            this.abonando = true
+            this.errorAbono = ''
+            try {
+                await this.$axios.post(
+                    `/clientes/${this.detalle.id}/prestamos/${this.prestamo.id}/abonos`,
+                    this.abono
+                )
+                this.modalAbono = false
+                this.$toast.success('Abono registrado.')
+                await Promise.all([this.ver(this.seleccionado), this.cargar()])
+            } catch (e) {
+                this.errorAbono =
+                    Object.values(e.response?.data?.errors || {}).flat()[0] ||
+                    'No se pudo registrar el abono. Puedes reintentar.'
+            } finally {
+                this.abonando = false
+            }
+        },
+    },
+}
+</script>
+<style scoped>
+.page-heading,
+.panel-card {
+    border-radius: 16px !important;
+}
+
+.page-heading {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #dfe8f0;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 24px;
+}
+
+.page-heading span {
+    color: #0d7880;
+    font-size: 11px;
+    font-weight: 950;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.page-heading h2 {
+    color: #14325f;
+    font-size: 28px;
+    font-weight: 950;
+    margin: 4px 0;
+}
+
+.page-heading p {
+    color: #65758d;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.panel-card {
+    border-color: #dfe8f0 !important;
+    overflow: hidden;
+}
+
+.panel-card-title {
+    align-items: center;
+    gap: 14px;
+    padding: 22px 24px;
+}
+
+.panel-title-icon {
+    align-items: center;
+    background: #eef6ff;
+    border-radius: 14px;
+    display: flex;
+    height: 46px;
+    justify-content: center;
+    width: 46px;
+}
+
+.panel-card-title strong {
+    color: #243b53;
+    display: block;
+    font-size: 19px;
+}
+
+.panel-card-title p {
+    color: #65758d;
+    font-size: 13px;
+    margin: 2px 0 0;
+}
+
+.panel-search {
+    max-width: 360px;
+}
+
+.panel-table {
+    border-top: 1px solid #e6edf5;
+}
+
+@media (max-width: 760px) {
+
+    .page-heading,
+    .panel-card-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .panel-search {
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
+.clients-workspace {
+    color: #243b53;
+}
+
+.page-heading {
+    background: transparent;
+    border: 0;
+    padding: 8px 0 26px;
+    margin: 0;
+}
+
+.page-heading .eyebrow {
+    color: #0d7880;
+    letter-spacing: 1.7px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.page-heading h2 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.25;
+    margin: 8px 0;
+}
+
+.page-heading .heading-dot {
+    color: #0d7880;
+    font-size: 34px;
+}
+
+.page-heading p {
+    font-size: 14px;
+}
+
+.client-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.metric-card {
+    border: 1px solid #e1e9f1;
+    border-radius: 20px;
+    background: #fff;
+    padding: 22px 24px;
+}
+
+.metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: #62738b;
+    font-weight: 600;
+}
+
+.metric-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #eef4fc;
+}
+
+.metric-icon.teal {
+    background: #e9f7f3;
+}
+
+.metric-card>strong {
+    display: block;
+    margin-top: 10px;
+    color: #18365e;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.metric-card>p {
+    margin: 6px 0 0;
+    color: #78889a;
+    font-size: 12px;
+}
+
+.balance-card {
+    background: linear-gradient(120deg, #173967, #0b6374);
+    border-color: transparent;
+}
+
+.balance-card>strong {
+    color: white;
+    font-size: 28px;
+}
+
+.balance-card .metric-top,
+.balance-card>p {
+    color: #d6e7ee;
+}
+
+.balance-card .metric-icon {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.directory-card {
+    border-radius: 20px !important;
+    box-shadow: 0 5px 22px rgba(32, 61, 91, 0.035);
+}
+
+.directory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 26px 18px;
+}
+
+.directory-heading h3 {
+    color: #203d60;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.directory-heading p,
+.section-caption {
+    color: #7a8899;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.count-pill {
+    display: inline-block;
+    background: #eef3f8;
+    color: #62788f;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.directory-filters {
+    display: flex;
+    gap: 14px;
+    padding: 0 26px 22px;
+}
+
+.directory-filters .panel-search {
+    max-width: none;
+    flex: 1;
+}
+
+.status-filter {
+    max-width: 220px;
+}
+
+.client-identity {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 0;
+    min-width: 190px;
+}
+
+.client-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #edf3fc;
+    color: #345d91;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.client-identity strong {
+    font-size: 13px;
+    font-weight: 650;
+    color: #263e5b;
+}
+
+.client-identity small,
+.balance-value small {
+    display: block;
+    margin-top: 4px;
+    color: #7a8798;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.contact-value {
+    color: #62748a;
+    font-size: 12px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #edf8f2;
+    color: #237455;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.status-badge i {
+    height: 5px;
+    width: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-badge.inactive {
+    background: #f0f2f5;
+    color: #748093;
+}
+
+.balance-value {
+    color: #64758a;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.balance-value.owed {
+    color: #99651a;
+}
+
+.row-actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.account-button {
+    color: #254b7c;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.clients-empty {
+    padding: 42px 16px;
+}
+
+.clients-empty h3 {
+    font-size: 17px;
+    color: #35516e;
+    margin-top: 12px;
+}
+
+.clients-empty p {
+    color: #78889c;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.panel-table ::v-deep thead th {
+    background: #f8fafc !important;
+    color: #7a889a !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    height: 46px !important;
+}
+
+.panel-table ::v-deep tbody tr:hover {
+    background: #f8fbff !important;
+}
+
+.panel-table ::v-deep tbody td {
+    border-bottom-color: #eff3f7 !important;
+}
+
+.client-detail-card {
+    border-radius: 20px !important;
+}
+
+.client-detail-card ::v-deep .v-card__title {
+    background: #f4f8fc;
+    color: #18365e;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.client-detail-card ::v-deep .v-card__text {
+    padding: 0 24px 26px;
+}
+
+@media (max-width: 960px) {
+    .client-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .balance-card {
+        grid-column: 1/-1;
+    }
+
+    .metric-card {
+        padding: 18px 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-heading h2 {
+        font-size: 28px;
+    }
+
+    .page-heading {
+        gap: 18px;
+    }
+
+    .page-heading>.v-btn {
+        width: 100%;
+    }
+
+    .client-metrics {
+        gap: 10px;
+    }
+
+    .metric-card {
+        padding: 14px;
+    }
+
+    .metric-top {
+        font-size: 11px;
+    }
+
+    .metric-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .metric-card>strong {
+        font-size: 25px;
+    }
+
+    .directory-heading {
+        padding: 20px 16px;
+    }
+
+    .directory-heading h3 {
+        font-size: 16px;
+    }
+
+    .directory-filters {
+        padding: 0 16px 18px;
+        flex-direction: column;
+    }
+
+    .status-filter {
+        max-width: none;
+    }
+
+    .directory-heading>div {
+        min-width: 0;
+    }
+}
+</style>

@@ -12,6 +12,7 @@ class Productos extends Model
 {
     use HasFactory;
 
+    public ?array $inventoryContext = null;
     protected $table = 'productos';
 
     protected $fillable = [
@@ -21,6 +22,7 @@ class Productos extends Model
         'estado',
         'unidad_medida',
         'precio',
+        'precio_compra',
         'stock',
         'categoria_id',
         'marca_id',

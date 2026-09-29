@@ -4,6 +4,7 @@ export const modules = [
   ['productos', 'productos.ver'],
   ['marcas', 'marcas.ver'],
   ['bodegas', 'bodegas.ver'],
+  ['clientes', 'clientes.ver'],
   ['pos', 'ventas.ver'],
   ['ventas', 'ventas.ver'],
   ['inventario', 'inventario.ver'],

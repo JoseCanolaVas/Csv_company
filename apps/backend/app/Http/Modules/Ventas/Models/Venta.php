@@ -14,6 +14,7 @@ class Venta extends Model
 
     protected $fillable = [
         'codigo',
+        'cliente_id',
         'cliente_nombre',
         'cliente_documento',
         'cliente_telefono',
@@ -27,6 +28,8 @@ class Venta extends Model
     ];
 
     protected $casts = [
+        'devolucion_pendiente'=>'decimal:2',
+        'devolucion_monto'=>'decimal:2',
         'subtotal' => 'decimal:2',
         'descuento' => 'decimal:2',
         'total' => 'decimal:2',

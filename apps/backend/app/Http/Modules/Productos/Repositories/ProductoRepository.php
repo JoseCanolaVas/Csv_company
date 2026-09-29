@@ -19,7 +19,7 @@ class ProductoRepository
     {
         $paginacion = $data['paginacion'] ?? null;
 
-        $productos = Productos::select('id', 'nombre', 'descripcion', 'ruta_imagen', 'estado', 'unidad_medida', 'precio', 'stock', 'categoria_id', 'marca_id', 'bodega_id')
+        $productos = Productos::select('id', 'nombre', 'descripcion', 'ruta_imagen', 'estado', 'unidad_medida', 'precio', 'precio_compra', 'stock', 'categoria_id', 'marca_id', 'bodega_id')
             ->with([
                 'categoria:id,nombre,descripcion,estado',
                 'marca:id,nombre,descripcion,estado',

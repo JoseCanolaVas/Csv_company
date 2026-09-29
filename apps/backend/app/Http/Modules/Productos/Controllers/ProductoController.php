@@ -65,6 +65,12 @@ class ProductoController extends Controller
      */
     public function actualizarProducto(Request $request, Productos $producto): JsonResponse
     {
+        $request->validate([
+            'stock'=>['sometimes','nullable','integer','min:0','max:2147483647'],
+            'bodega_id'=>['sometimes','nullable','exists:bodegas,id'],
+            'precio'=>['sometimes','nullable','numeric','decimal:0,2','min:0','max:99999999.99'],
+            'precio_compra'=>['sometimes','nullable','numeric','decimal:0,2','min:0','max:99999999.99'],
+        ]);
         try {
             $producto = $this->productoService->actualizarProducto($request->all(), $producto);
             return response()->json($producto, Response::HTTP_OK);

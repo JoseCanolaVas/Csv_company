@@ -19,6 +19,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \App\Http\Modules\Productos\Models\Productos::observe(\App\Http\Modules\Inventario\ProductoObserver::class);
     }
 }

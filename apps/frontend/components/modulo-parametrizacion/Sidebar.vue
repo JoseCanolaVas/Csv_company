@@ -53,6 +53,12 @@ export default {
                     permiso: 'bodegas.ver',
                 },
                 {
+                    title: 'Clientes',
+                    icon: 'mdi-account-multiple-outline',
+                    route: '/modulo-parametrizacion/clientes',
+                    permiso: 'clientes.ver',
+                },
+                {
                     title: 'POS',
                     icon: 'mdi-cash-register',
                     route: '/modulo-parametrizacion/pos',

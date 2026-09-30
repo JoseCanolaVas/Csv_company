@@ -3,19 +3,12 @@
         <div class="home-hero">
             <div>
                 <span>Centro de parametrización</span>
-                <h1>Administra lo que se muestra en el sitio público.</h1>
+                <h1>Bienvenido</h1>
                 <p>
-                    Desde acá controlas catálogo, marcas, categorías, imágenes y usuarios.
-                    La idea es que el index público se alimente de esta configuración.
+                    CHOCOLATINAZO - SOFTNOVA
                 </p>
             </div>
 
-            <v-btn rounded depressed color="primary" to="/catalogo">
-                Ver catálogo público
-                <v-icon right>
-                    mdi-open-in-new
-                </v-icon>
-            </v-btn>
         </div>
 
         <v-row class="mt-5">
@@ -117,7 +110,7 @@ export default {
                     icon: 'mdi-format-list-bulleted-type',
                     color: 'teal',
                     route: '/modulo-parametrizacion/categorias',
-                    permiso: 'categorias.ver',
+                    permiso: 'productos.ver',
                 },
                 {
                     title: 'Marcas',
@@ -463,7 +456,7 @@ export default {
     padding: 14px 0;
 }
 
-.guide-step + .guide-step {
+.guide-step+.guide-step {
     border-top: 1px solid #e6edf5;
 }
 

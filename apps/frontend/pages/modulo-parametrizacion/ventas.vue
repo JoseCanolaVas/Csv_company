@@ -30,36 +30,97 @@
             <v-card outlined class="sales-filter-card mb-6">
                 <v-row dense align="center">
                     <v-col cols="12" md="3">
-                        <v-text-field v-model="filtros.buscar" label="Buscar venta o cliente"
-                            prepend-inner-icon="mdi-magnify" outlined dense rounded clearable hide-details
-                            @keyup.enter="filtrar" @click:clear="filtrar" />
+                        <v-text-field
+                            v-model="filtros.buscar"
+                            label="Buscar venta o cliente"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            dense
+                            rounded
+                            clearable
+                            hide-details
+                            @keyup.enter="filtrar"
+                            @click:clear="filtrar"
+                        />
                     </v-col>
 
                     <v-col cols="12" md="2">
-                        <v-select v-model="filtros.metodo_pago" :items="metodosPago" label="Método" outlined dense
-                            rounded clearable hide-details @change="filtrar" />
+                        <v-select
+                            v-model="filtros.metodo_pago"
+                            :items="metodosPago"
+                            label="Método"
+                            outlined
+                            dense
+                            rounded
+                            clearable
+                            hide-details
+                            @change="filtrar"
+                        />
                     </v-col>
 
                     <v-col cols="12" md="2">
-                        <v-menu v-model="menus.fechaInicio" :close-on-content-click="false" offset-y min-width="auto">
+                        <v-menu
+                            v-model="menus.fechaInicio"
+                            :close-on-content-click="false"
+                            offset-y
+                            min-width="auto"
+                        >
                             <template #activator="{ on, attrs }">
-                                <v-text-field v-model="filtros.fecha_inicio" label="Desde"
-                                    prepend-inner-icon="mdi-calendar" outlined dense rounded readonly clearable
-                                    hide-details v-bind="attrs" v-on="on" @click:clear="filtrar" />
+                                <v-text-field
+                                    v-model="filtros.fecha_inicio"
+                                    label="Desde"
+                                    prepend-inner-icon="mdi-calendar"
+                                    outlined
+                                    dense
+                                    rounded
+                                    readonly
+                                    clearable
+                                    hide-details
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    @click:clear="filtrar"
+                                />
                             </template>
-                            <v-date-picker v-model="filtros.fecha_inicio"
-                                @input="menus.fechaInicio = false; filtrar()" />
+                            <v-date-picker
+                                v-model="filtros.fecha_inicio"
+                                @input="
+                                    menus.fechaInicio = false
+                                    filtrar()
+                                "
+                            />
                         </v-menu>
                     </v-col>
 
                     <v-col cols="12" md="2">
-                        <v-menu v-model="menus.fechaFin" :close-on-content-click="false" offset-y min-width="auto">
+                        <v-menu
+                            v-model="menus.fechaFin"
+                            :close-on-content-click="false"
+                            offset-y
+                            min-width="auto"
+                        >
                             <template #activator="{ on, attrs }">
-                                <v-text-field v-model="filtros.fecha_fin" label="Hasta"
-                                    prepend-inner-icon="mdi-calendar-end" outlined dense rounded readonly clearable
-                                    hide-details v-bind="attrs" v-on="on" @click:clear="filtrar" />
+                                <v-text-field
+                                    v-model="filtros.fecha_fin"
+                                    label="Hasta"
+                                    prepend-inner-icon="mdi-calendar-end"
+                                    outlined
+                                    dense
+                                    rounded
+                                    readonly
+                                    clearable
+                                    hide-details
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    @click:clear="filtrar"
+                                />
                             </template>
-                            <v-date-picker v-model="filtros.fecha_fin" @input="menus.fechaFin = false; filtrar()" />
+                            <v-date-picker
+                                v-model="filtros.fecha_fin"
+                                @input="
+                                    menus.fechaFin = false
+                                    filtrar()
+                                "
+                            />
                         </v-menu>
                     </v-col>
 
@@ -68,8 +129,13 @@
                             <v-icon left>mdi-broom</v-icon>
                             Limpiar
                         </v-btn>
-                        <v-btn rounded color="primary" depressed :loading="loading.ventas || loading.resumen"
-                            @click="cargarDatos">
+                        <v-btn
+                            rounded
+                            color="primary"
+                            depressed
+                            :loading="loading.ventas || loading.resumen"
+                            @click="cargarDatos"
+                        >
                             <v-icon left>mdi-refresh</v-icon>
                             Consultar
                         </v-btn>
@@ -112,7 +178,10 @@
                                     <span>{{ mes.ventas }} venta(s)</span>
                                 </div>
                                 <div class="month-bar-track">
-                                    <div class="month-bar-fill" :style="{ width: porcentajeMes(mes.total) + '%' }" />
+                                    <div
+                                        class="month-bar-fill"
+                                        :style="{ width: porcentajeMes(mes.total) + '%' }"
+                                    />
                                 </div>
                                 <strong>{{ formatearPrecio(mes.total) }}</strong>
                             </div>
@@ -135,8 +204,11 @@
                         </div>
 
                         <div v-else class="top-products">
-                            <div v-for="(producto, index) in resumen.productos_mas_vendidos"
-                                :key="producto.producto_id" class="top-product-item">
+                            <div
+                                v-for="(producto, index) in resumen.productos_mas_vendidos"
+                                :key="producto.producto_id"
+                                class="top-product-item"
+                            >
                                 <div class="top-index">{{ index + 1 }}</div>
                                 <div>
                                     <strong>{{ producto.producto_nombre }}</strong>
@@ -158,8 +230,13 @@
                     <v-chip color="primary" outlined>{{ paginacion.totalRegistros }} registro(s)</v-chip>
                 </div>
 
-                <v-data-table :headers="headers" :items="ventas" :loading="loading.ventas" disable-pagination
-                    hide-default-footer>
+                <v-data-table
+                    :headers="headers"
+                    :items="ventas"
+                    :loading="loading.ventas"
+                    disable-pagination
+                    hide-default-footer
+                >
                     <template v-slot:item.cliente_nombre="{ item }">
                         <div>
                             <strong>{{ item.cliente_nombre || 'Consumidor final' }}</strong>
@@ -170,7 +247,9 @@
                     </template>
 
                     <template v-slot:item.detalles="{ item }">
-                        <v-chip small color="primary" outlined>{{ item.detalles?.length || 0 }} producto(s)</v-chip>
+                        <v-chip small color="primary" outlined
+                            >{{ item.detalles?.length || 0 }} producto(s)</v-chip
+                        >
                     </template>
 
                     <template v-slot:item.total="{ item }">
@@ -181,6 +260,14 @@
                         {{ formatearFecha(item.created_at) }}
                     </template>
 
+                    <template v-slot:item.estado="{ item }"
+                        ><v-chip small outlined :color="item.estado === 'registrada' ? 'success' : 'error'">{{
+                            item.estado
+                        }}</v-chip></template
+                    >
+                    <template v-slot:item.devolucion_pendiente="{ item }">{{
+                        formatearPrecio(item.devolucion_pendiente)
+                    }}</template>
                     <template v-slot:item.acciones="{ item }">
                         <v-btn icon color="primary" @click="abrirDetalle(item)">
                             <v-icon>mdi-eye-outline</v-icon>
@@ -189,10 +276,24 @@
                 </v-data-table>
 
                 <div v-if="paginacion.total > 1" class="sales-pagination">
-                    <v-pagination v-model="paginacion.pagina" :length="paginacion.total" :total-visible="7" circle
-                        color="primary" @input="listarVentas" />
-                    <v-select v-model="paginacion.cantidadRegistros" :items="[10, 20, 50, 100]" label="Registros"
-                        outlined dense rounded hide-details @change="filtrar" />
+                    <v-pagination
+                        v-model="paginacion.pagina"
+                        :length="paginacion.total"
+                        :total-visible="7"
+                        circle
+                        color="primary"
+                        @input="listarVentas"
+                    />
+                    <v-select
+                        v-model="paginacion.cantidadRegistros"
+                        :items="[10, 20, 50, 100]"
+                        label="Registros"
+                        outlined
+                        dense
+                        rounded
+                        hide-details
+                        @change="filtrar"
+                    />
                 </div>
             </v-card>
         </v-card-text>
@@ -211,6 +312,36 @@
                 <v-divider />
 
                 <v-card-text class="pt-5">
+                    <v-alert v-if="ventaSeleccionada.estado !== 'registrada'" type="warning" text
+                        >Venta {{ ventaSeleccionada.estado }}. {{ ventaSeleccionada.motivo_reversion
+                        }}<br />El inventario fue restituido y la deuda asociada cancelada.</v-alert
+                    >
+                    <v-alert v-if="Number(ventaSeleccionada.devolucion_pendiente) > 0" type="warning" text
+                        >Devolución pendiente al cliente:
+                        {{ formatearPrecio(ventaSeleccionada.devolucion_pendiente) }}. Este dinero aún no se
+                        ha marcado como devuelto.</v-alert
+                    >
+                    <v-alert v-if="ventaSeleccionada.devolucion_at" type="success" text
+                        >Devolución registrada: {{ formatearPrecio(ventaSeleccionada.devolucion_monto) }} ·
+                        Referencia: {{ ventaSeleccionada.devolucion_referencia }}</v-alert
+                    >
+                    <div v-if="$can('ventas.revertir')" class="mb-4">
+                        <v-btn
+                            v-if="ventaSeleccionada.estado === 'registrada'"
+                            rounded
+                            outlined
+                            color="error"
+                            @click="abrirReversion"
+                            >Rechazar / revertir venta</v-btn
+                        ><v-btn
+                            v-if="Number(ventaSeleccionada.devolucion_pendiente) > 0"
+                            rounded
+                            depressed
+                            color="primary"
+                            @click="abrirDevolucion"
+                            >Registrar devolución realizada</v-btn
+                        >
+                    </div>
                     <v-row>
                         <v-col cols="12" md="6">
                             <strong>Cliente</strong>
@@ -252,6 +383,85 @@
                 </v-card-text>
             </v-card>
         </v-dialog>
+        <v-dialog v-model="modalReversion" max-width="600" persistent
+            ><v-card
+                ><v-card-title>Rechazar / revertir venta</v-card-title
+                ><v-card-text
+                    ><v-form ref="reversionForm" @submit.prevent="revertir"
+                        ><v-alert text type="warning"
+                            >Se devolverán las unidades al inventario y se cancelará el préstamo asociado. Los
+                            pagos recibidos quedarán pendientes de devolución. El historial se
+                            conserva.</v-alert
+                        ><v-alert v-if="errorAccion" type="error" text>{{ errorAccion }}</v-alert
+                        ><v-select
+                            v-model="estadoReversion"
+                            :items="[
+                                { text: 'Revertir venta', value: 'revertida' },
+                                { text: 'Rechazar venta registrada', value: 'rechazada' },
+                            ]"
+                            label="Acción"
+                            outlined
+                            rounded
+                            dense
+                        /><v-textarea
+                            v-model.trim="motivo"
+                            label="Motivo"
+                            outlined
+                            rounded
+                            rows="2"
+                            maxlength="1000"
+                            :rules="[
+                                (v) => (!!v && v.length >= 5) || 'Escribe el motivo (mínimo 5 caracteres)',
+                            ]"
+                        /><v-checkbox
+                            v-model="recuperados"
+                            label="Confirmo que los productos están recuperados o no fueron entregados"
+                            :rules="[(v) => !!v || 'Confirma la disponibilidad de los productos']"
+                        /><v-card-actions
+                            ><v-spacer /><v-btn text :disabled="procesando" @click="modalReversion = false"
+                                >Cancelar</v-btn
+                            ><v-btn type="submit" rounded color="error" :loading="procesando"
+                                >Confirmar</v-btn
+                            ></v-card-actions
+                        ></v-form
+                    ></v-card-text
+                ></v-card
+            ></v-dialog
+        >
+        <v-dialog v-model="modalDevolucion" max-width="550" persistent
+            ><v-card
+                ><v-card-title>Registrar devolución realizada</v-card-title
+                ><v-card-text
+                    ><v-form ref="devolucionForm" @submit.prevent="devolver"
+                        ><v-alert text type="info"
+                            >Valor:
+                            {{
+                                formatearPrecio(ventaSeleccionada && ventaSeleccionada.devolucion_pendiente)
+                            }}. Esta acción registra un reembolso hecho por fuera del sistema; no transfiere
+                            dinero.</v-alert
+                        ><v-alert v-if="errorAccion" text type="error">{{ errorAccion }}</v-alert
+                        ><v-text-field
+                            v-model.trim="referenciaDevolucion"
+                            label="Referencia o comprobante de devolución"
+                            outlined
+                            rounded
+                            :rules="[(v) => (!!v && v.length >= 3) || 'Ingresa la referencia']"
+                            maxlength="255"
+                        /><v-checkbox
+                            v-model="devolucionConfirmada"
+                            label="Confirmo que devolví el dinero al cliente"
+                            :rules="[(v) => !!v || 'Confirma la devolución real']"
+                        /><v-card-actions
+                            ><v-spacer /><v-btn text :disabled="procesando" @click="modalDevolucion = false"
+                                >Cancelar</v-btn
+                            ><v-btn type="submit" rounded color="primary" :loading="procesando"
+                                >Guardar devolución</v-btn
+                            ></v-card-actions
+                        ></v-form
+                    ></v-card-text
+                ></v-card
+            ></v-dialog
+        >
     </v-card>
 </template>
 
@@ -292,17 +502,29 @@ export default {
             modalDetalle: false,
             ventaSeleccionada: null,
             metodosPago: [
+                { text: 'Crédito / fiado', value: 'credito' },
                 { text: 'Efectivo', value: 'efectivo' },
                 { text: 'Transferencia', value: 'transferencia' },
                 { text: 'Tarjeta', value: 'tarjeta' },
                 { text: 'Mixto', value: 'mixto' },
                 { text: 'Otro', value: 'otro' },
             ],
+            modalReversion: false,
+            modalDevolucion: false,
+            procesando: false,
+            errorAccion: '',
+            motivo: '',
+            estadoReversion: 'revertida',
+            recuperados: false,
+            referenciaDevolucion: '',
+            devolucionConfirmada: false,
             headers: [
                 { text: 'Código', value: 'codigo' },
                 { text: 'Cliente', value: 'cliente_nombre' },
                 { text: 'Productos', value: 'detalles', sortable: false },
                 { text: 'Pago', value: 'metodo_pago' },
+                { text: 'Estado', value: 'estado' },
+                { text: 'Devolución pendiente', value: 'devolucion_pendiente' },
                 { text: 'Total', value: 'total' },
                 { text: 'Fecha', value: 'created_at' },
                 { text: 'Acciones', value: 'acciones', sortable: false },
@@ -351,7 +573,7 @@ export default {
         },
 
         mayorVentaMes() {
-            return Math.max(...this.resumen.por_mes.map(item => Number(item.total || 0)), 0)
+            return Math.max(...this.resumen.por_mes.map((item) => Number(item.total || 0)), 0)
         },
     },
 
@@ -360,11 +582,59 @@ export default {
     },
 
     methods: {
+        abrirReversion() {
+            this.motivo = ''
+            this.recuperados = false
+            this.estadoReversion = 'revertida'
+            this.errorAccion = ''
+            this.modalReversion = true
+            this.$nextTick(() => this.$refs.reversionForm?.resetValidation())
+        },
+        abrirDevolucion() {
+            this.referenciaDevolucion = ''
+            this.devolucionConfirmada = false
+            this.errorAccion = ''
+            this.modalDevolucion = true
+            this.$nextTick(() => this.$refs.devolucionForm?.resetValidation())
+        },
+        async revertir() {
+            if (this.procesando || !this.$refs.reversionForm.validate()) return
+            await this.accionVenta('revertir', {
+                estado: this.estadoReversion,
+                motivo: this.motivo,
+                productos_recuperados: this.recuperados,
+            })
+        },
+        async devolver() {
+            if (this.procesando || !this.$refs.devolucionForm.validate()) return
+            await this.accionVenta('devolucion', {
+                referencia: this.referenciaDevolucion,
+                confirmado: this.devolucionConfirmada,
+            })
+        },
+        async accionVenta(accion, payload) {
+            this.procesando = true
+            this.errorAccion = ''
+            try {
+                const { data } = await this.$axios.post(
+                    `/ventas/${this.ventaSeleccionada.id}/${accion}`,
+                    payload
+                )
+                this.ventaSeleccionada = data
+                this.modalReversion = false
+                this.modalDevolucion = false
+                this.$toast.success('Operación registrada.')
+                await this.cargarDatos()
+            } catch (e) {
+                this.errorAccion =
+                    Object.values(e.response?.data?.errors || {}).flat()[0] ||
+                    'No se pudo completar la operación.'
+            } finally {
+                this.procesando = false
+            }
+        },
         async cargarDatos() {
-            await Promise.all([
-                this.listarVentas(),
-                this.cargarResumen(),
-            ])
+            await Promise.all([this.listarVentas(), this.cargarResumen()])
         },
 
         async listarVentas() {
@@ -462,7 +732,7 @@ export default {
 .sales-stat-card {
     border: 1px solid #dce8f5 !important;
     border-radius: 22px !important;
-    box-shadow: 0 16px 38px rgba(6, 29, 67, .06) !important;
+    box-shadow: 0 16px 38px rgba(6, 29, 67, 0.06) !important;
 }
 
 .sales-filter-card,

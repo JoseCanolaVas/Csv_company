@@ -4,23 +4,28 @@
             <v-toolbar flat color="transparent">
                 <v-toolbar-title>
                     <div class="d-flex align-center">
-                        <v-icon color="warning" class="mr-3" size="30">
-                            mdi-cash-register
-                        </v-icon>
+                        <v-icon color="warning" class="mr-3" size="30"> mdi-cash-register </v-icon>
                         <span>Modulo de ventas | SOFTNOVA</span>
                     </div>
                 </v-toolbar-title>
                 <v-divider class="mx-4" inset vertical></v-divider>
                 <v-spacer />
-                <v-btn color="primary" rounded outlined to="/modulo-parametrizacion">
+                <v-btn color="primary" rounded outlined to="/modulo-parametrizacion/productos">
                     <v-icon left>mdi-arrow-left</v-icon>
-                    Panel
+                    Parametrización
                 </v-btn>
                 <v-btn color="success" rounded depressed class="ml-2" to="/modulo-parametrizacion/ventas">
                     <v-icon left>mdi-chart-line</v-icon>
                     Ver ventas
                 </v-btn>
-                <v-btn color="primary" rounded outlined class="ml-2" :loading="loading.productos" @click="listarProductos">
+                <v-btn
+                    color="primary"
+                    rounded
+                    outlined
+                    class="ml-2"
+                    :loading="loading.productos"
+                    @click="listarProductos"
+                >
                     <v-icon left>mdi-refresh</v-icon>
                     Productos
                 </v-btn>
@@ -84,11 +89,28 @@
                         </div>
 
                         <v-row v-else class="mt-4">
-                            <v-col v-for="producto in productosPaginados" :key="`pos-producto-${producto.id}`" cols="12" md="6">
-                                <v-card outlined class="pos-product-card" :class="{ agotado: productoAgotado(producto) }">
+                            <v-col
+                                v-for="producto in productosPaginados"
+                                :key="`pos-producto-${producto.id}`"
+                                cols="12"
+                                md="6"
+                            >
+                                <v-card
+                                    outlined
+                                    class="pos-product-card"
+                                    :class="{ agotado: productoAgotado(producto) }"
+                                >
                                     <div class="pos-product-image">
-                                        <v-img v-if="resolverImagen(producto.ruta_imagen)" :src="resolverImagen(producto.ruta_imagen)" height="96" width="96" cover />
-                                        <v-icon v-else color="primary" size="46">mdi-package-variant-closed</v-icon>
+                                        <v-img
+                                            v-if="resolverImagen(producto.ruta_imagen)"
+                                            :src="resolverImagen(producto.ruta_imagen)"
+                                            height="96"
+                                            width="96"
+                                            cover
+                                        />
+                                        <v-icon v-else color="primary" size="46"
+                                            >mdi-package-variant-closed</v-icon
+                                        >
                                     </div>
 
                                     <div class="pos-product-copy">
@@ -103,8 +125,16 @@
 
                                         <div class="pos-product-bottom">
                                             <strong>{{ formatearPrecio(producto.precio) }}</strong>
-                                            <v-chip x-small :color="productoAgotado(producto) ? 'error' : 'success'" text-color="white">
-                                                {{ productoAgotado(producto) ? 'Agotado' : `${producto.stock} und` }}
+                                            <v-chip
+                                                x-small
+                                                :color="productoAgotado(producto) ? 'error' : 'success'"
+                                                text-color="white"
+                                            >
+                                                {{
+                                                    productoAgotado(producto)
+                                                        ? 'Agotado'
+                                                        : `${producto.stock} und`
+                                                }}
                                             </v-chip>
                                         </div>
                                     </div>
@@ -118,14 +148,18 @@
                                         :disabled="productoAgotado(producto)"
                                         @click="agregarProducto(producto)"
                                     >
-                                        <v-icon>{{ productoAgotado(producto) ? 'mdi-cart-off' : 'mdi-plus' }}</v-icon>
+                                        <v-icon>{{
+                                            productoAgotado(producto) ? 'mdi-cart-off' : 'mdi-plus'
+                                        }}</v-icon>
                                     </v-btn>
                                 </v-card>
                             </v-col>
 
                             <v-col v-if="!productosFiltrados.length" cols="12">
                                 <v-sheet outlined rounded="lg" class="pa-10 text-center">
-                                    <v-icon size="58" color="grey lighten-1">mdi-database-search-outline</v-icon>
+                                    <v-icon size="58" color="grey lighten-1"
+                                        >mdi-database-search-outline</v-icon
+                                    >
                                     <h3 class="mt-3">No hay productos para vender</h3>
                                     <p class="grey--text mb-0">Revisa el stock o cambia el filtro.</p>
                                 </v-sheet>
@@ -133,8 +167,17 @@
                         </v-row>
 
                         <div v-if="totalPaginasProductos > 1" class="pos-pagination">
-                            <span>Mostrando {{ productosPaginados.length }} de {{ productosFiltrados.length }}</span>
-                            <v-pagination v-model="paginaProductos" :length="totalPaginasProductos" :total-visible="5" circle color="primary" />
+                            <span
+                                >Mostrando {{ productosPaginados.length }} de
+                                {{ productosFiltrados.length }}</span
+                            >
+                            <v-pagination
+                                v-model="paginaProductos"
+                                :length="totalPaginasProductos"
+                                :total-visible="5"
+                                circle
+                                color="primary"
+                            />
                         </div>
                     </v-card>
                 </v-col>
@@ -146,23 +189,113 @@
                                 <span>Venta actual</span>
                                 <h3>Carrito POS</h3>
                             </div>
-                            <v-chip color="success" text-color="white">
-                                {{ totalItems }} item(s)
-                            </v-chip>
+                            <v-chip color="success" text-color="white"> {{ totalItems }} item(s) </v-chip>
                         </div>
 
                         <v-row dense>
+                            <v-col cols="12"
+                                ><v-autocomplete
+                                    v-model="venta.cliente_id"
+                                    :items="clientes"
+                                    item-value="id"
+                                    :item-text="nombreCliente"
+                                    label="Seleccionar cliente registrado"
+                                    outlined
+                                    rounded
+                                    dense
+                                    clearable
+                                    :loading="cargandoClientes"
+                                    @change="seleccionarCliente"
+                                /><v-btn
+                                    v-if="$can('clientes.crear')"
+                                    small
+                                    text
+                                    color="primary"
+                                    @click="modalCliente = true"
+                                    ><v-icon left small>mdi-account-plus-outline</v-icon>Nuevo cliente</v-btn
+                                ><v-btn
+                                    v-if="$can('clientes.ver')"
+                                    small
+                                    text
+                                    color="primary"
+                                    to="/modulo-parametrizacion/clientes"
+                                    >Ver clientes y préstamos</v-btn
+                                ><v-alert v-if="errorClientes" type="error" text dense
+                                    >{{ errorClientes
+                                    }}<v-btn text small @click="cargarClientes">Reintentar</v-btn></v-alert
+                                ></v-col
+                            >
+                            <v-col v-if="venta.metodo_pago === 'credito'" cols="12"
+                                ><v-alert type="info" text dense
+                                    >Interés fijo aplicado una sola vez al capital. Total a pagar:
+                                    {{ formatearPrecio(totalCredito) }}.</v-alert
+                                ><v-text-field
+                                    v-model="venta.fecha_vencimiento"
+                                    type="date"
+                                    label="Fecha de vencimiento"
+                                    outlined
+                                    rounded
+                                    dense /><v-text-field
+                                    v-model.number="venta.interes"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    label="Interés total (%)"
+                                    outlined
+                                    rounded
+                                    dense /><v-text-field
+                                    v-model.number="venta.cuotas"
+                                    type="number"
+                                    min="1"
+                                    max="120"
+                                    label="Número de cuotas"
+                                    outlined
+                                    rounded
+                                    dense
+                            /></v-col>
                             <v-col cols="12" md="6">
-                                <v-text-field v-model.trim="venta.cliente_nombre" label="Cliente" outlined rounded dense clearable />
+                                <v-text-field
+                                    :readonly="!!venta.cliente_id"
+                                    v-model.trim="venta.cliente_nombre"
+                                    label="Cliente"
+                                    outlined
+                                    rounded
+                                    dense
+                                    clearable
+                                />
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-text-field v-model.trim="venta.cliente_documento" label="Documento" outlined rounded dense clearable />
+                                <v-text-field
+                                    :readonly="!!venta.cliente_id"
+                                    v-model.trim="venta.cliente_documento"
+                                    label="Documento"
+                                    outlined
+                                    rounded
+                                    dense
+                                    clearable
+                                />
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-text-field v-model.trim="venta.cliente_telefono" label="Teléfono" outlined rounded dense clearable />
+                                <v-text-field
+                                    :readonly="!!venta.cliente_id"
+                                    v-model.trim="venta.cliente_telefono"
+                                    label="Teléfono"
+                                    outlined
+                                    rounded
+                                    dense
+                                    clearable
+                                />
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-select v-model="venta.metodo_pago" :items="metodosPago" label="Método de pago" outlined rounded dense />
+                                <v-select
+                                    v-model="venta.metodo_pago"
+                                    :items="metodosPago"
+                                    label="Método de pago"
+                                    outlined
+                                    rounded
+                                    dense
+                                />
                             </v-col>
                         </v-row>
 
@@ -175,18 +308,35 @@
                         </div>
 
                         <div v-else class="pos-cart-list">
-                            <div v-for="item in carrito" :key="`venta-item-${item.producto_id}`" class="pos-cart-item">
+                            <div
+                                v-for="item in carrito"
+                                :key="`venta-item-${item.producto_id}`"
+                                class="pos-cart-item"
+                            >
                                 <div>
                                     <strong>{{ item.nombre }}</strong>
                                     <span>{{ item.precio_formateado }} · stock {{ item.stock }}</span>
                                 </div>
 
                                 <div class="pos-cart-actions">
-                                    <v-btn x-small fab depressed color="#eef5ff" @click="disminuirCantidad(item)">
+                                    <v-btn
+                                        x-small
+                                        fab
+                                        depressed
+                                        color="#eef5ff"
+                                        @click="disminuirCantidad(item)"
+                                    >
                                         <v-icon small>mdi-minus</v-icon>
                                     </v-btn>
                                     <b>{{ item.cantidad }}</b>
-                                    <v-btn x-small fab depressed color="#eef5ff" :disabled="item.cantidad >= item.stock" @click="incrementarCantidad(item)">
+                                    <v-btn
+                                        x-small
+                                        fab
+                                        depressed
+                                        color="#eef5ff"
+                                        :disabled="item.cantidad >= item.stock"
+                                        @click="incrementarCantidad(item)"
+                                    >
                                         <v-icon small>mdi-plus</v-icon>
                                     </v-btn>
                                     <v-btn x-small icon color="error" @click="quitarProducto(item)">
@@ -200,10 +350,27 @@
 
                         <v-row dense>
                             <v-col cols="12" md="6">
-                                <v-text-field v-model.number="venta.descuento" label="Descuento" type="number" min="0" outlined rounded dense />
+                                <v-text-field
+                                    v-model.number="venta.descuento"
+                                    label="Descuento"
+                                    type="number"
+                                    min="0"
+                                    outlined
+                                    rounded
+                                    dense
+                                />
                             </v-col>
                             <v-col cols="12">
-                                <v-textarea v-model.trim="venta.observaciones" label="Observaciones" rows="2" auto-grow outlined rounded dense clearable />
+                                <v-textarea
+                                    v-model.trim="venta.observaciones"
+                                    label="Observaciones"
+                                    rows="2"
+                                    auto-grow
+                                    outlined
+                                    rounded
+                                    dense
+                                    clearable
+                                />
                             </v-col>
                         </v-row>
 
@@ -239,17 +406,25 @@
                     </v-card>
                 </v-col>
             </v-row>
-
         </v-card-text>
+        <v-dialog v-model="modalCliente" max-width="650" persistent
+            ><ModalClientes v-if="modalCliente" @close="modalCliente = false" @saved="clienteCreado"
+        /></v-dialog>
     </v-card>
 </template>
 
 <script>
+import ModalClientes from '~/components/modulo-parametrizacion/clientes/modalClientes.vue'
 export default {
+    components: { ModalClientes },
     layout: 'pos',
 
     data() {
         return {
+            clientes: [],
+            cargandoClientes: false,
+            errorClientes: '',
+            modalCliente: false,
             productos: [],
             carrito: [],
             buscarProducto: '',
@@ -257,6 +432,10 @@ export default {
             paginaProductos: 1,
             productosPorPagina: 8,
             venta: {
+                cliente_id: null,
+                fecha_vencimiento: null,
+                cuotas: 1,
+                interes: 0,
                 cliente_nombre: null,
                 cliente_documento: null,
                 cliente_telefono: null,
@@ -274,6 +453,7 @@ export default {
                 { text: 'Agotados', value: 'sin_stock' },
             ],
             metodosPago: [
+                { text: 'Crédito / fiado', value: 'credito' },
                 { text: 'Efectivo', value: 'efectivo' },
                 { text: 'Transferencia', value: 'transferencia' },
                 { text: 'Tarjeta', value: 'tarjeta' },
@@ -284,11 +464,21 @@ export default {
     },
 
     computed: {
+        totalCredito() {
+            const capital = Math.round(this.total * 100)
+            return (
+                (capital +
+                    Math.round((capital * Math.round(Number(this.venta.interes || 0) * 100)) / 10000)) /
+                100
+            )
+        },
         productosFiltrados() {
-            const termino = String(this.buscarProducto || '').toLowerCase().trim()
+            const termino = String(this.buscarProducto || '')
+                .toLowerCase()
+                .trim()
 
             return this.productos
-                .filter(producto => {
+                .filter((producto) => {
                     if (this.filtroStock === 'con_stock') {
                         return Number(producto.stock || 0) > 0
                     }
@@ -299,7 +489,7 @@ export default {
 
                     return true
                 })
-                .filter(producto => {
+                .filter((producto) => {
                     if (!termino) {
                         return true
                     }
@@ -311,7 +501,11 @@ export default {
                         producto.categoria?.nombre,
                         producto.marca?.nombre,
                         producto.bodega?.nombre,
-                    ].some(valor => String(valor || '').toLowerCase().includes(termino))
+                    ].some((valor) =>
+                        String(valor || '')
+                            .toLowerCase()
+                            .includes(termino)
+                    )
                 })
         },
 
@@ -325,7 +519,10 @@ export default {
         },
 
         subtotal() {
-            return this.carrito.reduce((total, item) => total + (Number(item.precio_unitario || 0) * Number(item.cantidad || 0)), 0)
+            return this.carrito.reduce(
+                (total, item) => total + Number(item.precio_unitario || 0) * Number(item.cantidad || 0),
+                0
+            )
         },
 
         descuentoSeguro() {
@@ -353,9 +550,41 @@ export default {
 
     mounted() {
         this.listarProductos()
+        this.cargarClientes()
     },
 
     methods: {
+        nombreCliente(c) {
+            return `${c.nombre} ${c.apellido} · ${c.identificacion}`
+        },
+        seleccionarCliente(id) {
+            const c = this.clientes.find((c) => c.id === id)
+            this.venta.cliente_nombre = c ? `${c.nombre} ${c.apellido}` : null
+            this.venta.cliente_documento = c?.identificacion || null
+            this.venta.cliente_telefono = c?.telefono || null
+        },
+        async cargarClientes() {
+            this.cargandoClientes = true
+            this.errorClientes = ''
+            try {
+                this.clientes = (await this.$axios.get('/clientes/opciones')).data
+                const id = Number(this.$route.query.cliente)
+                if (!this.venta.cliente_id && this.clientes.some((c) => c.id === id)) {
+                    this.venta.cliente_id = id
+                    this.seleccionarCliente(id)
+                }
+            } catch (e) {
+                this.errorClientes = 'No se pudieron cargar los clientes.'
+            } finally {
+                this.cargandoClientes = false
+            }
+        },
+        async clienteCreado(c) {
+            this.modalCliente = false
+            await this.cargarClientes()
+            this.venta.cliente_id = c.id
+            this.seleccionarCliente(c.id)
+        },
         async listarProductos() {
             try {
                 this.loading.productos = true
@@ -381,7 +610,9 @@ export default {
                 return
             }
 
-            const item = this.carrito.find(productoCarrito => String(productoCarrito.producto_id) === String(producto.id))
+            const item = this.carrito.find(
+                (productoCarrito) => String(productoCarrito.producto_id) === String(producto.id)
+            )
 
             if (item) {
                 if (item.cantidad >= Number(producto.stock || 0)) {
@@ -422,10 +653,20 @@ export default {
         },
 
         quitarProducto(item) {
-            this.carrito = this.carrito.filter(productoCarrito => String(productoCarrito.producto_id) !== String(item.producto_id))
+            this.carrito = this.carrito.filter(
+                (productoCarrito) => String(productoCarrito.producto_id) !== String(item.producto_id)
+            )
         },
 
         async registrarVenta() {
+            if (this.loading.guardando) return
+            if (
+                this.venta.metodo_pago === 'credito' &&
+                (!this.venta.cliente_id || !this.venta.fecha_vencimiento || this.venta.cuotas < 1)
+            ) {
+                this.$toast.error('Selecciona un cliente, vencimiento y cuotas para registrar el crédito.')
+                return
+            }
             if (!this.carrito.length) {
                 return
             }
@@ -436,7 +677,7 @@ export default {
                 await this.$axios.post('/ventas/registrar', {
                     ...this.venta,
                     descuento: this.descuentoSeguro,
-                    productos: this.carrito.map(item => ({
+                    productos: this.carrito.map((item) => ({
                         producto_id: item.producto_id,
                         cantidad: item.cantidad,
                     })),
@@ -446,7 +687,8 @@ export default {
                 this.limpiarVenta()
                 await this.listarProductos()
             } catch (error) {
-                const mensaje = error.response?.data?.errors?.productos?.[0] ||
+                const mensaje =
+                    Object.values(error.response?.data?.errors || {}).flat()[0] ||
                     error.response?.data?.error ||
                     error.response?.data?.message ||
                     'No se pudo registrar la venta.'
@@ -460,6 +702,10 @@ export default {
         limpiarVenta() {
             this.carrito = []
             this.venta = {
+                cliente_id: null,
+                fecha_vencimiento: null,
+                cuotas: 1,
+                interes: 0,
                 cliente_nombre: null,
                 cliente_documento: null,
                 cliente_telefono: null,
@@ -478,9 +724,8 @@ export default {
                 return rutaImagen
             }
 
-            const apiUrl = this.$axios?.defaults?.baseURL ||
-                this.$config?.API_URL ||
-                'http://localhost:8000/api'
+            const apiUrl =
+                this.$axios?.defaults?.baseURL || this.$config?.API_URL || 'http://localhost:8000/api'
             const backendUrl = apiUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')
             const ruta = rutaImagen.startsWith('/') ? rutaImagen : `/${rutaImagen}`
 
@@ -496,34 +741,30 @@ export default {
                 minimumFractionDigits: 0,
             }).format(valor)
         },
-
     },
 }
 </script>
 
 <style scoped>
 .pos-page {
-    background:
-        radial-gradient(circle at 8% 8%, rgba(30, 136, 229, .12), transparent 28%),
-        radial-gradient(circle at 94% 14%, rgba(25, 196, 99, .11), transparent 30%),
-        #f4f8fb;
+    background: radial-gradient(circle at 8% 8%, rgba(30, 136, 229, 0.12), transparent 28%),
+        radial-gradient(circle at 94% 14%, rgba(25, 196, 99, 0.11), transparent 30%), #f4f8fb;
     min-height: 100vh;
     padding-bottom: 22px;
 }
 
 .pos-topbar {
     backdrop-filter: blur(18px);
-    background: rgba(255, 255, 255, .92);
+    background: rgba(255, 255, 255, 0.92);
     border-bottom: 1px solid #dce8f5;
-    box-shadow: 0 12px 28px rgba(6, 29, 67, .08);
+    box-shadow: 0 12px 28px rgba(6, 29, 67, 0.08);
     position: sticky;
     top: 0;
     z-index: 20;
 }
 
 .pos-page ::v-deep .v-card__subtitle {
-    background:
-        linear-gradient(110deg, #0f2c61 0%, #155f56 58%, #1e88e5 100%);
+    background: linear-gradient(110deg, #0f2c61 0%, #155f56 58%, #1e88e5 100%);
     color: #fff;
     margin: 22px 24px 0 !important;
     padding: 20px !important;
@@ -539,10 +780,10 @@ export default {
 }
 
 .pos-panel {
-    background: rgba(255, 255, 255, .96) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid #dce8f5 !important;
     border-radius: 22px !important;
-    box-shadow: 0 16px 38px rgba(6, 29, 67, .06) !important;
+    box-shadow: 0 16px 38px rgba(6, 29, 67, 0.06) !important;
     padding: 22px;
 }
 

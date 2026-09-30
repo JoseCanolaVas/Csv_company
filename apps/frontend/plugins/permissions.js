@@ -1,5 +1,12 @@
+// import { enabledPermission } from '~/config/server-profile'
+
 export default function (_context, inject) {
     const permisosSistema = [
+        {label:'Ver inventario',value:'inventario.ver'},
+        {label:'Registrar movimientos de inventario',value:'inventario.crear'},
+        {label:'Editar préstamos',value:'prestamos.editar'},
+        { label: 'Registrar préstamos', value: 'prestamos.crear' },
+        { label: 'Revertir ventas y registrar devoluciones', value: 'ventas.revertir' },
         { label: 'Ver panel', value: 'panel.ver' },
         { label: 'Ver productos', value: 'productos.ver' },
         { label: 'Crear productos', value: 'productos.crear' },
@@ -28,6 +35,11 @@ export default function (_context, inject) {
         { label: 'Ver permisos', value: 'permisos.ver' },
         { label: 'Crear permisos', value: 'permisos.crear' },
         { label: 'Editar permisos', value: 'permisos.editar' },
+        { label: 'Registrar abonos', value: 'prestamos.abonar' },
+        { label: 'Ver clientes', value: 'clientes.ver' },
+        { label: 'Crear clientes', value: 'clientes.crear' },
+        { label: 'Editar clientes', value: 'clientes.editar' },
+        { label: 'Eliminar clientes', value: 'clientes.eliminar' },
         { label: 'Administrar sitio público', value: 'administrar-sitio' },
     ]
 
@@ -44,6 +56,7 @@ export default function (_context, inject) {
     }
 
     const can = (permiso) => {
+        // if (!enabledPermission(permiso)) return false
         const usuario = obtenerUsuario()
 
         if (!usuario) {

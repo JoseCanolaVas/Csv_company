@@ -39,7 +39,7 @@ class ProductoService
         $data['stock'] = $data['stock'] ?? 0;
         $data['ruta_imagen'] = $this->rutaPublica($rutaImagen);
 
-        return Productos::create($data);
+        return \Illuminate\Support\Facades\DB::transaction(fn()=>Productos::create($data));
     }
 
     /**
@@ -71,11 +71,11 @@ class ProductoService
         }
 
         $data['descripcion'] = $data['descripcion'] ?? 'Sin descripcion por ahora';
-        $data['stock'] = $data['stock'] ?? 0;
-
-        $producto->update($data);
-
-        return $producto->fresh(['categoria', 'marca', 'bodega']);
+        return \Illuminate\Support\Facades\DB::transaction(function() use($producto,$data) {
+            $producto=Productos::whereKey($producto->id)->lockForUpdate()->firstOrFail();
+            $producto->update($data);
+            return $producto->fresh(['categoria','marca','bodega']);
+        });
     }
 
     private function eliminarArchivoFisico(?string $ruta): void

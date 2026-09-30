@@ -15,6 +15,7 @@
 </template>
 
 <script>
+import { modules } from '~/config/server-profile'
 export default {
     name: 'Sidebar',
 
@@ -52,6 +53,12 @@ export default {
                     permiso: 'bodegas.ver',
                 },
                 {
+                    title: 'Clientes',
+                    icon: 'mdi-account-multiple-outline',
+                    route: '/modulo-parametrizacion/clientes',
+                    permiso: 'clientes.ver',
+                },
+                {
                     title: 'POS',
                     icon: 'mdi-cash-register',
                     route: '/modulo-parametrizacion/pos',
@@ -67,7 +74,7 @@ export default {
                     title: 'Movimientos de Inventario',
                     icon: 'mdi-folder-open',
                     route: '/modulo-parametrizacion/inventario',
-                    permiso: 'ventas.ver', // cambiar
+                    permiso: 'inventario.ver', // cambiar
                 },
                 {
                     title: 'Sitio público',
@@ -100,7 +107,7 @@ export default {
 
     computed: {
         menuFiltrado() {
-            return this.menu.filter(item => !item.permiso || this.$can(item.permiso))
+            return this.menu.filter(item => this.$can(item.permiso))
         },
     },
 }

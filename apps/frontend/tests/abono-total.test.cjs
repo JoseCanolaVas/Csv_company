@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const { webcrypto } = require('node:crypto')
+const ctx=vm.createContext({crypto:{getRandomValues:(v)=>webcrypto.getRandomValues(v)},ModalClientes:{},ModalPrestamo:{}})
+vm.runInContext(fs.readFileSync('utils/uuid.js','utf8').replace('export function','function'),ctx)
+const source=fs.readFileSync('pages/modulo-parametrizacion/clientes.vue','utf8').split('<script>')[1].split('</script>')[0]
+const page=vm.runInContext(source.replace(/^import .*$/gm,'').replace('export default','component ='),ctx)
+;(async()=>{
+ const calls=[]
+ const state={...page.data(),detalle:{id:7,prestamos:[{id:1,saldo:'1.10',estado:'pendiente'},{id:2,saldo:'2.20',estado:'pendiente'},{id:3,saldo:'0.00',estado:'pagado'},{id:4,saldo:'9.00',estado:'anulado'}]},$nextTick:(f)=>f(),$refs:{abonoForm:{resetValidation(){},validate:()=>true}},$toast:{success(){}},$axios:{post:async(url,body)=>calls.push({url,body})},ver:async()=>{},cargar:async()=>{}}
+ for(const k of ['prestamosPendientes','deudaPendiente']) Object.defineProperty(state,k,{get:()=>page.computed[k].call(state)})
+ page.methods.abrirAbonoTotal.call(state)
+ assert.equal(state.abonoTotal,true);assert.equal(state.modalAbono,true);assert.equal(state.abono.monto,'3.30')
+ assert.deepEqual(Array.from(state.abono.prestamos,(p)=>p.id),[1,2])
+ assert.notEqual(state.abono.prestamos[0].referencia,state.abono.prestamos[1].referencia)
+ const refs=JSON.stringify(state.abono.prestamos)
+ state.$axios.post=async()=>{throw {response:{data:{errors:{prestamos:['La deuda cambió.']}}}}}
+ await page.methods.abonar.call(state)
+ assert.equal(state.errorAbono,'La deuda cambió.');assert.equal(state.modalAbono,true);assert.equal(state.abonando,false)
+ assert.equal(JSON.stringify(state.abono.prestamos),refs)
+ state.$axios.post=async(url,body)=>calls.push({url,body})
+ await page.methods.abonar.call(state)
+ assert.equal(calls[0].url,'/clientes/7/abonos-total');assert.equal(state.modalAbono,false)
+ page.methods.abrirAbono.call(state,{id:1,saldo:'1.10'});assert.equal(state.abonoTotal,false)
+ state.abono.monto='0.50';await page.methods.abonar.call(state)
+ assert.equal(calls[1].url,'/clientes/7/prestamos/1/abonos')
+ state.detalle.prestamos=[];state.modalAbono=false;page.methods.abrirAbonoTotal.call(state);assert.equal(state.modalAbono,false)
+ console.log('PASS: total uses pending loans and exact cents; unique references; validation error preserves retry; batch request; individual abono unchanged; empty debt cannot open.')
+})().catch((e)=>{console.error(e);process.exitCode=1})

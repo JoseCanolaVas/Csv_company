@@ -144,7 +144,10 @@
                                     Consulta el saldo y registra los abonos de cada préstamo.
                                 </p>
                             </div>
-                            <v-spacer /><v-btn v-if="detalle.activo && $can('prestamos.crear')" rounded depressed
+                            <v-spacer />
+                            <v-btn v-if="deudaPendiente > 0 && $can('prestamos.abonar')" rounded depressed
+                                color="success" class="mr-2 mb-2" @click="abrirAbonoTotal">Abonar toda la deuda</v-btn>
+                            <v-btn v-if="detalle.activo && $can('prestamos.crear')" rounded depressed
                                 color="primary" @click="
                                     prestamoEditar = null
                                 modalPrestamo = true
@@ -205,14 +208,18 @@
             <ModalPrestamo v-if="modalPrestamo && detalle" :cliente="detalle" :prestamo="prestamoEditar"
                 @close="modalPrestamo = false" @saved="prestamoGuardado" />
         </v-dialog>
-        <v-dialog v-model="modalAbono" max-width="520" persistent><v-card><v-card-title>Registrar
-                    abono</v-card-title><v-card-text><v-form ref="abonoForm" @submit.prevent="abonar">
-                        <p>Saldo: {{ dinero(prestamo && prestamo.saldo) }}</p>
+        <v-dialog v-model="modalAbono" max-width="520" persistent><v-card><v-card-title>{{ abonoTotal ? 'Abonar toda la deuda' : 'Registrar abono' }}</v-card-title><v-card-text><v-form ref="abonoForm" @submit.prevent="abonar">
+                        <p v-if="abonoTotal && detalle"><b>{{ detalle.nombre }} {{ detalle.apellido }}</b></p>
+                        <v-alert v-if="abonoTotal" type="warning" text>
+                            Se abonarán {{ dinero(abono.monto) }} a {{ (abono.prestamos || []).length }} préstamo(s).
+                            Todos quedarán pagados. Confirma que recibiste este valor antes de continuar.
+                        </v-alert>
+                        <p v-else>Saldo: {{ dinero(prestamo && prestamo.saldo) }}</p>
                         <v-alert v-if="errorAbono" type="error" text>{{ errorAbono }}</v-alert><v-text-field
-                            v-model="abono.monto" label="Valor del abono" type="number" min="0.01" step="0.01" outlined
+                            v-model="abono.monto" :readonly="abonoTotal" label="Valor del abono" type="number" min="0.01" step="0.01" outlined
                             rounded dense :rules="[
                                 (v) =>
-                                    (Number(v) > 0 && Number(v) <= Number(prestamo && prestamo.saldo)) ||
+                                    (Number(v) > 0 && Number(v) <= Number(abonoTotal ? abono.monto : prestamo && prestamo.saldo)) ||
                                     'Ingresa un valor válido, sin superar el saldo',
                             ]" /><v-select v-model="abono.metodo_pago"
                             :items="['efectivo', 'transferencia', 'tarjeta', 'mixto', 'otro']" label="Método de pago"
@@ -220,11 +227,12 @@
                             label="Observaciones" outlined rounded rows="2"
                             maxlength="1000" /><v-card-actions><v-spacer /><v-btn text :disabled="abonando"
                                 @click="modalAbono = false">Cancelar</v-btn><v-btn type="submit" color="success" rounded
-                                depressed :loading="abonando">Confirmar abono</v-btn></v-card-actions>
+                                depressed :loading="abonando">{{ abonoTotal ? 'Confirmar pago total' : 'Confirmar abono' }}</v-btn></v-card-actions>
                     </v-form></v-card-text></v-card></v-dialog>
     </div>
 </template>
 <script>
+import { generarReferencia } from '~/utils/uuid'
 import ModalPrestamo from '~/components/modulo-parametrizacion/clientes/modalPrestamo.vue'
 import ModalClientes from '~/components/modulo-parametrizacion/clientes/modalClientes.vue'
 export default {
@@ -247,6 +255,7 @@ export default {
         modalPrestamo: false,
         prestamoEditar: null,
         modalAbono: false,
+        abonoTotal: false,
         prestamo: null,
         abono: {},
         abonando: false,
@@ -287,6 +296,12 @@ export default {
     }),
     computed: {
 
+        prestamosPendientes() {
+            return (this.detalle?.prestamos || []).filter((p) => p.estado === 'pendiente' && Number(p.saldo) > 0)
+        },
+        deudaPendiente() {
+            return this.prestamosPendientes.reduce((s, p) => s + Math.round(Number(p.saldo) * 100), 0) / 100
+        },
         sumaTotal() {
             const deuda = (this.detalle?.ventas || [])
                 .filter(v => v.metodo_pago !== 'efectivo')
@@ -370,13 +385,30 @@ export default {
                 if (n === this.request) this.cargandoDetalle = false
             }
         },
+        abrirAbonoTotal() {
+            if (!this.prestamosPendientes.length) return
+            this.abonoTotal = true
+            this.prestamo = null
+            this.abono = {
+                monto: this.deudaPendiente.toFixed(2),
+                metodo_pago: 'efectivo',
+                observaciones: '',
+                prestamos: this.prestamosPendientes.map((p) => ({
+                    id: p.id, monto: p.saldo, referencia: generarReferencia(),
+                })),
+            }
+            this.errorAbono = ''
+            this.modalAbono = true
+            this.$nextTick(() => this.$refs.abonoForm?.resetValidation())
+        },
         abrirAbono(p) {
+            this.abonoTotal = false
             this.prestamo = p
             this.abono = {
                 monto: '',
                 metodo_pago: 'efectivo',
                 observaciones: '',
-                referencia: crypto.randomUUID(),
+                referencia: generarReferencia(),
             }
             this.errorAbono = ''
             this.modalAbono = true
@@ -388,15 +420,18 @@ export default {
             this.errorAbono = ''
             try {
                 await this.$axios.post(
-                    `/clientes/${this.detalle.id}/prestamos/${this.prestamo.id}/abonos`,
+                    this.abonoTotal
+                        ? `/clientes/${this.detalle.id}/abonos-total`
+                        : `/clientes/${this.detalle.id}/prestamos/${this.prestamo.id}/abonos`,
                     this.abono
                 )
                 this.modalAbono = false
-                this.$toast.success('Abono registrado.')
+                this.$toast.success(this.abonoTotal ? 'Toda la deuda quedó pagada.' : 'Abono registrado.')
                 await Promise.all([this.ver(this.seleccionado), this.cargar()])
             } catch (e) {
                 this.errorAbono =
                     Object.values(e.response?.data?.errors || {}).flat()[0] ||
+                    e.response?.data?.message ||
                     'No se pudo registrar el abono. Puedes reintentar.'
             } finally {
                 this.abonando = false

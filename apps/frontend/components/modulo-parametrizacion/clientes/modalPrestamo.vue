@@ -123,6 +123,7 @@
     >
 </template>
 <script>
+import { generarReferencia } from '~/utils/uuid'
 export default {
     props: { cliente: { type: Object, required: true }, prestamo: { type: Object, default: null } },
     data() {
@@ -137,7 +138,7 @@ export default {
                 cuotas: 1,
                 fecha_prestamo: hoy,
                 fecha_vencimiento: '',
-                referencia: crypto.randomUUID(),
+                referencia: generarReferencia(),
                 ...(this.prestamo || {}),
                 motivo: '',
             },

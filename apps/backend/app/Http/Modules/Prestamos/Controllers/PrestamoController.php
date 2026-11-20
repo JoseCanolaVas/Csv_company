@@ -7,6 +7,10 @@ use App\Http\Modules\Prestamos\Services\PrestamoService;
 use Illuminate\Http\Request;
 class PrestamoController extends Controller
 {
+    public function abonarTotal(Request $request, Cliente $cliente, \App\Http\Modules\Prestamos\Services\AbonoTotalService $service)
+    {
+        return response()->json($service->abonar($cliente, $request->all(), $request->user()->id));
+    }
     public function editar(Request $request, Cliente $cliente, Prestamos $prestamo, PrestamoService $service)
     {
         abort_unless($prestamo->cliente_id === $cliente->id, 404);

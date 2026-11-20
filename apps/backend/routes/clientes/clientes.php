@@ -4,6 +4,7 @@ use App\Http\Modules\Prestamos\Controllers\PrestamoController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('clientes')->group(function () {
+    Route::post('/{cliente}/abonos-total', [PrestamoController::class, 'abonarTotal'])->middleware('can:prestamos.abonar');
     Route::put('/{cliente}/prestamos/{prestamo}',[PrestamoController::class,'editar'])->middleware('can:prestamos.editar');
     Route::post('/{cliente}/prestamos', [PrestamoController::class, 'registrar'])->middleware('can:prestamos.crear');
     Route::get('/listar', [ClienteController::class, 'listarClientes'])->middleware('can:clientes.ver');

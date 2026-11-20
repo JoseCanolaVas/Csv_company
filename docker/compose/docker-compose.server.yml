@@ -42,7 +42,7 @@ services:
       dockerfile: apps/frontend/Dockerfile
       args:
         API_URL: /api
-        BACKEND_URL: http://200.234.233.146
+        BACKEND_URL: http://46.183.113.29
     restart: unless-stopped
   nginx:
     image: nginx:alpine

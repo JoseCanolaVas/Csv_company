@@ -81,7 +81,7 @@
                             <v-card-title class="table-title">
                                 Banco de imagenes parametrizadas
                                 <v-spacer />
-                                <v-text-field v-model="buscarImagen" dense outlined rounded hide-details clearable
+                                <v-text-field v-uppercase-filter v-model="buscarImagen" dense outlined rounded hide-details clearable
                                     prepend-inner-icon="mdi-magnify" label="Buscar" />
                             </v-card-title>
 
@@ -134,7 +134,7 @@
                             reconoce especialmente Logo y Banner.
                         </v-alert>
 
-                        <v-text-field v-model="buscarTipo" label="Buscar tipo" outlined dense clearable rounded
+                        <v-text-field v-uppercase-filter v-model="buscarTipo" label="Buscar tipo" outlined dense clearable rounded
                             prepend-inner-icon="mdi-magnify" class="mb-4" />
 
                         <v-data-table :items="tiposImagenes" :loading="loading.tipos" :headers="headersTiposImagenes"

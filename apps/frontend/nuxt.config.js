@@ -52,6 +52,7 @@ export default {
 
     plugins: [
         '~/plugins/axios.js',
+        '~/plugins/uppercase-filter.js',
         '~/plugins/permissions.js',
         '~/plugins/toast.js',
         '~/plugins/preload.js'

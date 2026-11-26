@@ -3,15 +3,18 @@
     <Nuxt />
     <AppToast />
     <AppPreload />
+    <WelcomeRelease />
   </v-app>
 </template>
 
 <script>
+import WelcomeRelease from '~/components/WelcomeRelease.vue'
 import AppToast from '~/components/AppToast.vue'
 import AppPreload from '~/components/AppPreload.vue'
 
 export default {
   components: {
+    WelcomeRelease,
     AppToast,
     AppPreload,
   },

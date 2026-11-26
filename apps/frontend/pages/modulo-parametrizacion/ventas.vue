@@ -30,7 +30,7 @@
             <v-card outlined class="sales-filter-card mb-6">
                 <v-row dense align="center">
                     <v-col cols="12" md="3">
-                        <v-text-field
+                        <v-text-field v-uppercase-filter
                             v-model="filtros.buscar"
                             label="Buscar venta o cliente"
                             prepend-inner-icon="mdi-magnify"

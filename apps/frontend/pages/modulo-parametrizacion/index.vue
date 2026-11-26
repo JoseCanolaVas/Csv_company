@@ -5,7 +5,7 @@
                 <span>Centro de parametrización</span>
                 <h1>Bienvenido</h1>
                 <p>
-                    CHOCOLATINAZO - SOFTNOVA
+                    CHOCOLATINAZO
                 </p>
             </div>
 

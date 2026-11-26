@@ -80,7 +80,7 @@
                     <v-card-title>
                         Roles configurados
                         <v-spacer />
-                        <v-text-field v-model="buscar" dense outlined rounded clearable hide-details
+                        <v-text-field v-uppercase-filter v-model="buscar" dense outlined rounded clearable hide-details
                             prepend-inner-icon="mdi-magnify" label="Buscar rol" />
                     </v-card-title>
 
@@ -111,7 +111,7 @@
                     <v-card-title>
                         Permisos del sistema
                         <v-spacer />
-                        <v-text-field v-model="buscarPermiso" dense outlined rounded clearable hide-details
+                        <v-text-field v-uppercase-filter v-model="buscarPermiso" dense outlined rounded clearable hide-details
                             prepend-inner-icon="mdi-magnify" label="Buscar permiso" />
                     </v-card-title>
 

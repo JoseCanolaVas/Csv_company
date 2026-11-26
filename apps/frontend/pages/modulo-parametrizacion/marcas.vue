@@ -20,7 +20,7 @@
             <v-card-text class="mt-5">
                 <v-row align="center">
                     <v-col cols="12" md="6">
-                        <v-text-field v-model="buscar" label="Buscar" outlined dense clearable rounded
+                        <v-text-field v-uppercase-filter v-model="buscar" label="Buscar" outlined dense clearable rounded
                             prepend-inner-icon="mdi-magnify" />
                     </v-col>
                 </v-row>

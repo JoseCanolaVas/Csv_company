@@ -5,7 +5,7 @@
                 <v-toolbar-title>
                     <div class="d-flex align-center">
                         <v-icon color="warning" class="mr-3" size="30"> mdi-cash-register </v-icon>
-                        <span>Modulo de ventas | SOFTNOVA</span>
+                        <span>Modulo POS</span>
                     </div>
                 </v-toolbar-title>
                 <v-divider class="mx-4" inset vertical></v-divider>
@@ -57,7 +57,7 @@
 
                         <v-row dense>
                             <v-col cols="12" md="7">
-                                <v-text-field
+                                <v-text-field v-uppercase-filter
                                     v-model="buscarProducto"
                                     label="Buscar producto"
                                     prepend-inner-icon="mdi-magnify"
@@ -225,35 +225,17 @@
                                     }}<v-btn text small @click="cargarClientes">Reintentar</v-btn></v-alert
                                 ></v-col
                             >
-                            <v-col v-if="venta.metodo_pago === 'credito'" cols="12"
-                                ><v-alert type="info" text dense
-                                    >Interés fijo aplicado una sola vez al capital. Total a pagar:
-                                    {{ formatearPrecio(totalCredito) }}.</v-alert
-                                ><v-text-field
+                            <v-col v-if="venta.metodo_pago === 'credito'" cols="12">
+                                <v-text-field
                                     v-model="venta.fecha_vencimiento"
                                     type="date"
-                                    label="Fecha de vencimiento"
-                                    outlined
-                                    rounded
-                                    dense /><v-text-field
-                                    v-model.number="venta.interes"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.01"
-                                    label="Interés total (%)"
-                                    outlined
-                                    rounded
-                                    dense /><v-text-field
-                                    v-model.number="venta.cuotas"
-                                    type="number"
-                                    min="1"
-                                    max="120"
-                                    label="Número de cuotas"
+                                    label="Fecha crédito"
+                                    readonly
                                     outlined
                                     rounded
                                     dense
-                            /></v-col>
+                                />
+                            </v-col>
                             <v-col cols="12" md="6">
                                 <v-text-field
                                     :readonly="!!venta.cliente_id"
@@ -414,6 +396,7 @@
 </template>
 
 <script>
+import { proximoDiaCinco } from '~/utils/credito'
 import ModalClientes from '~/components/modulo-parametrizacion/clientes/modalClientes.vue'
 export default {
     components: { ModalClientes },
@@ -539,6 +522,13 @@ export default {
     },
 
     watch: {
+        'venta.metodo_pago'(metodo) {
+            this.venta.fecha_vencimiento = metodo === 'credito' ? proximoDiaCinco() : null
+            if (metodo === 'credito') {
+                this.venta.interes = 0
+                this.venta.cuotas = 1
+            }
+        },
         buscarProducto() {
             this.paginaProductos = 1
         },
@@ -660,6 +650,11 @@ export default {
 
         async registrarVenta() {
             if (this.loading.guardando) return
+            if (this.venta.metodo_pago === 'credito') {
+                this.venta.fecha_vencimiento = proximoDiaCinco()
+                this.venta.interes = 0
+                this.venta.cuotas = 1
+            }
             if (
                 this.venta.metodo_pago === 'credito' &&
                 (!this.venta.cliente_id || !this.venta.fecha_vencimiento || this.venta.cuotas < 1)

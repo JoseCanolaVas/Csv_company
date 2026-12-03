@@ -1,4 +1,4 @@
-# SOFTNOVA - Aplicación Web y Landing Page
+# CSV COMPANY - Aplicación Web y Landing Page
 
 Proyecto desacoplado en dos servidores independientes: **Frontend (Nuxt.js / Vue.js)** y **Backend (Laravel / PHP)**.
 
@@ -21,7 +21,7 @@ Proyecto desacoplado en dos servidores independientes: **Frontend (Nuxt.js / Vue
 ## 📁 Estructura del Repositorio
 
 ```
-softnova/
+csvcompany/
 ├── apps/
 │   ├── backend/     # API REST en Laravel 10 (PHP 8.2+)
 │   └── frontend/    # Aplicación SPA / Nuxt 2 (Vue 2 / Vuetify)

@@ -10,8 +10,8 @@ export default {
     target: 'static',
 
     head: {
-        titleTemplate: '%s | NovaCell',
-        title: 'NovaCell',
+        titleTemplate: '%s',
+        title: 'CSV Company',
 
         htmlAttrs: {
             lang: 'es',
@@ -40,8 +40,8 @@ export default {
         link: [
             {
                 rel: 'icon',
-                type: 'image/x-icon',
-                href: '/favicon.ico',
+                type: 'image/png',
+                href: '/images/csvCompany.png',
             },
         ],
     },

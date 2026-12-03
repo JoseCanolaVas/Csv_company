@@ -45,7 +45,7 @@
               <div class="login-header">
                 <img
                   src="/images/csvCompany.png"
-                  alt="Logo Softnova"
+                  alt="Logo CSV Company"
                   class="login-logo mt-5"
                 />
 
@@ -131,12 +131,12 @@
                   ¿Olvidaste tu contraseña?
                 </v-btn>
 
-                <span>Soporte Softnova</span>
+                <span>Soporte CSV Company</span>
               </div>
 
               <div class="login-footer">
-                <span>© {{ new Date().getFullYear() }} SOFTNOVA</span>
-                <span>SOLUTIONS</span>
+                <span>© {{ new Date().getFullYear() }} CSV Company</span>
+                <span>Gestión comercial</span>
               </div>
             </v-card-text>
           </v-card>
@@ -178,14 +178,14 @@
               <v-sheet
                 width="145"
                 height="88"
-                color="#080a10"
+                color="#f4f6f8"
                 elevation="5"
                 rounded="xl"
                 class="d-flex align-center justify-center pa-2"
               >
                 <v-img
-                  src="/images/softnova-optimized.webp"
-                  alt="Softnova Solutions"
+                  src="/images/csvCompany.png"
+                  alt="CSV Company"
                   contain
                   max-width="130"
                   max-height="76"
@@ -199,7 +199,7 @@
           <p class="modal-description mb-6">
             Para recuperar el acceso a tu cuenta, comunícate con nuestra línea
             de soporte de
-            <strong class="primary--text"> Softnova Solutions </strong>.
+            <strong class="primary--text"> CSV Company </strong>.
           </p>
 
           <div class="d-flex justify-center mb-6">
@@ -341,7 +341,7 @@ export default {
       const correo = this.form.email || "No especificado";
 
       const mensaje = [
-        "Hola, equipo de soporte Softnova Solutions.",
+        "Hola, equipo de soporte CSV Company.",
         "",
         "Necesito ayuda para recuperar la contraseña de mi cuenta.",
         `Correo registrado: ${correo}`,

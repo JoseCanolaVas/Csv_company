@@ -553,7 +553,7 @@ export default {
     logoActual() {
       return (
         this.obtenerImagenPorTipo('logo') ||
-        '/images/novacell.png'
+        '/images/csvCompany.png'
       )
     },
 
@@ -917,7 +917,7 @@ export default {
       }
 
       const mensaje = [
-        `Hola ${this.configuracionSitio.nombre_sitio || 'NovaCell'}, estoy interesado en cotizar el siguiente producto:`,
+        `Hola ${this.configuracionSitio.nombre_sitio || 'CSV Company'}, estoy interesado en cotizar el siguiente producto:`,
         '',
         `Producto: ${producto.title}`,
         `Categoría: ${producto.type}`,
@@ -1102,7 +1102,7 @@ export default {
         .join('\n\n')
 
       const mensaje = [
-        `Hola ${this.configuracionSitio.nombre_sitio || 'NovaCell'}, quiero cotizar estos productos:`,
+        `Hola ${this.configuracionSitio.nombre_sitio || 'CSV Company'}, quiero cotizar estos productos:`,
         '',
         productos,
         '',

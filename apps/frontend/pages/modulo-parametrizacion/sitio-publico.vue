@@ -203,13 +203,13 @@ export default {
     methods: {
         formInicial() {
             return {
-                nombre_sitio: 'NovaCell',
+                nombre_sitio: 'CSV Company',
                 eyebrow: 'CELULARES, ACCESORIOS Y TECNOLOGÍA',
-                titulo: 'NovaCell',
+                titulo: 'CSV Company',
                 descripcion: 'Celulares y accesorios listos para cuidar, cargar y potenciar tu equipo: forros, cables, audífonos, vidrios templados, soportes y cargadores en un solo lugar.',
                 titulo_productos: 'Una muestra por cada categoría activa',
                 subtitulo_productos: 'Accesorios destacados',
-                etiqueta_catalogo: 'CATÁLOGO NOVACELL',
+                etiqueta_catalogo: 'CATÁLOGO CSV COMPANY',
                 titulo_catalogo: 'Accesorios y tecnología disponibles.',
                 descripcion_catalogo: 'Explora el portafolio publicado desde parametrización y filtra por nombre, categoría o marca: forros, cargadores, cables, audífonos, soportes y más.',
                 titulo_beneficios: 'Compra tecnología con asesoría real y sin vueltas.',

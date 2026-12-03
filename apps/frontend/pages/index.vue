@@ -18,7 +18,7 @@
             <p>
               {{
                 configuracionSitio.descripcion ??
-                "contacta a softnova para poder activar tu servicio "
+                "contacta a CSV Company para poder activar tu servicio "
               }}
             </p>
 
@@ -63,7 +63,7 @@
           </div>
 
           <div v-if="bannerActual" class="hero-products-figure">
-            <img :src="bannerActual" alt="Banner NovaCell" />
+            <img :src="bannerActual" alt="Banner CSV Company" />
             <div class="hero-floating-card">
               <v-icon color="#1e88e5">mdi-cellphone-check</v-icon>
               <div>
@@ -299,7 +299,7 @@ export default {
 
   computed: {
     logoActual() {
-      return this.obtenerImagenPorTipo("logo") || "/images/novacell.png";
+      return this.obtenerImagenPorTipo("logo") || "/images/csvCompany.png";
     },
 
     bannerActual() {
@@ -395,7 +395,7 @@ export default {
       const telefono =
         this.configuracionSitio.telefono_whatsapp || "573188158107";
       const mensaje = `Hola, quiero cotizar productos de ${
-        this.configuracionSitio.nombre_sitio || "NovaCell"
+        this.configuracionSitio.nombre_sitio || "CSV Company"
       }`;
 
       return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;

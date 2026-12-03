@@ -2,7 +2,7 @@
     <div flat class="mb-4">
         <div class="page-heading">
             <div>
-                <span>SOFTNOVA</span>
+                <span>CSV Company</span>
                 <h2>Marcas</h2>
                 <p>
                     Organiza las Marcas disponibles para tus productos.

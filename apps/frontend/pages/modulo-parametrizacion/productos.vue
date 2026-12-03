@@ -2,7 +2,7 @@
     <div flat class="mb-4">
         <div class="page-heading">
             <div>
-                <span>SOFTNOVA</span>
+                <span>CSV Company</span>
                 <h2>Productos</h2>
                 <p>
                     Panel de parametrizacion de productos, desde acá se gestiona la información visible en el

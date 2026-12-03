@@ -2,7 +2,7 @@
     <div class="clients-workspace">
         <header class="page-heading">
             <div>
-                <span class="eyebrow">SOFTNOVA / RELACIONES COMERCIALES</span>
+                <span class="eyebrow">CSV Company / RELACIONES COMERCIALES</span>
                 <h2>Clientes y cartera<span class="heading-dot">.</span></h2>
                 <p>Conoce a tus clientes. Mantén sus cuentas al día.</p>
             </div>

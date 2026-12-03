@@ -199,7 +199,9 @@
                                     :items="clientes"
                                     item-value="id"
                                     :item-text="nombreCliente"
-                                    label="Seleccionar cliente registrado"
+                                    label="Cliente (obligatorio)"
+                                    required
+                                    :rules="[(v) => !!v || 'Selecciona un cliente registrado']"
                                     outlined
                                     rounded
                                     dense
@@ -378,7 +380,7 @@
                             depressed
                             color="success"
                             class="mt-5"
-                            :disabled="!carrito.length || !$can('ventas.crear')"
+                            :disabled="!carrito.length || !venta.cliente_id || !$can('ventas.crear')"
                             :loading="loading.guardando"
                             @click="registrarVenta"
                         >
@@ -416,13 +418,13 @@ export default {
             productosPorPagina: 8,
             venta: {
                 cliente_id: null,
-                fecha_vencimiento: null,
+                fecha_vencimiento: proximoDiaCinco(),
                 cuotas: 1,
                 interes: 0,
                 cliente_nombre: null,
                 cliente_documento: null,
                 cliente_telefono: null,
-                metodo_pago: 'efectivo',
+                metodo_pago: 'credito',
                 descuento: 0,
                 observaciones: null,
             },
@@ -650,6 +652,10 @@ export default {
 
         async registrarVenta() {
             if (this.loading.guardando) return
+            if (!this.venta.cliente_id) {
+                this.$toast.error('Selecciona un cliente registrado antes de registrar la venta.')
+                return
+            }
             if (this.venta.metodo_pago === 'credito') {
                 this.venta.fecha_vencimiento = proximoDiaCinco()
                 this.venta.interes = 0
@@ -698,13 +704,13 @@ export default {
             this.carrito = []
             this.venta = {
                 cliente_id: null,
-                fecha_vencimiento: null,
+                fecha_vencimiento: proximoDiaCinco(),
                 cuotas: 1,
                 interes: 0,
                 cliente_nombre: null,
                 cliente_documento: null,
                 cliente_telefono: null,
-                metodo_pago: 'efectivo',
+                metodo_pago: 'credito',
                 descuento: 0,
                 observaciones: null,
             }

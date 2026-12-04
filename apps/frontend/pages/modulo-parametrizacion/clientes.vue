@@ -182,7 +182,14 @@
                                     @click="abrirAbono(item)">Abonar</v-btn></template></v-data-table>
                         <h3 class="mt-6 mb-3">Historial de compras</h3>
                         <v-data-table :headers="ventaHeaders" :items="detalle.ventas" :items-per-page="5"
-                            no-data-text="No hay compras asociadas."><template
+                            no-data-text="No hay compras asociadas.">
+                            <template v-slot:item.productos="{ item }">
+                                <v-btn small text color="primary" @click="compraDetalle = item">
+                                    <v-icon left small>mdi-format-list-bulleted</v-icon>Ver productos
+                                    <span v-if="item.detalles && item.detalles.length" class="ml-1">({{ item.detalles.length }})</span>
+                                </v-btn>
+                            </template>
+                            <template
                                 v-slot:item.devolucion_pendiente="{ item }">{{
                                     dinero(item.devolucion_pendiente)
                                 }}</template><template v-slot:item.total="{ item }">{{ dinero(item.total)
@@ -195,6 +202,44 @@
 
                     </template>
                 </v-card-text></v-card></v-dialog>
+        <v-dialog :value="!!compraDetalle" max-width="860" scrollable @input="!$event && (compraDetalle = null)">
+            <v-card v-if="compraDetalle" class="purchase-detail-card">
+                <v-card-title>
+                    <div><div>Productos de la venta</div><small class="purchase-detail-code">{{ compraDetalle.codigo }}</small></div>
+                    <v-spacer />
+                    <v-btn icon aria-label="Cerrar productos de la venta" @click="compraDetalle = null"><v-icon>mdi-close</v-icon></v-btn>
+                </v-card-title>
+                <v-divider />
+                <v-card-text class="pt-5">
+                    <div class="purchase-detail-meta">
+                        <div><small>Cliente</small><strong>{{ compraDetalle.cliente_nombre || (detalle && `${detalle.nombre} ${detalle.apellido || ''}`) || 'Sin nombre' }}</strong></div>
+                        <div><small>Fecha</small><strong>{{ fecha(compraDetalle.created_at) }}</strong></div>
+                        <div><small>Método de pago</small><strong>{{ compraDetalle.metodo_pago }}</strong></div>
+                        <div><small>Registrada por</small><strong>{{ [compraDetalle.usuario && compraDetalle.usuario.nombre, compraDetalle.usuario && compraDetalle.usuario.apellido].filter(Boolean).join(' ') || 'Sin usuario registrado' }}</strong></div>
+                    </div>
+                    <v-alert v-if="compraDetalle.estado !== 'registrada'" type="warning" text dense>Estado de la venta: {{ compraDetalle.estado }}.</v-alert>
+                    <v-simple-table v-if="compraDetalle.detalles && compraDetalle.detalles.length">
+                        <thead><tr><th>Producto</th><th class="text-right">Cantidad</th><th class="text-right">Precio unitario</th><th class="text-right">Subtotal</th></tr></thead>
+                        <tbody>
+                            <tr v-for="producto in compraDetalle.detalles" :key="producto.id">
+                                <td>{{ producto.producto_nombre || 'Producto sin nombre' }}<small v-if="producto.producto_unidad_medida" class="d-block grey--text">{{ producto.producto_unidad_medida }}</small></td>
+                                <td class="text-right">{{ producto.cantidad }}</td>
+                                <td class="text-right text-no-wrap">{{ dinero(producto.precio_unitario) }}</td>
+                                <td class="text-right text-no-wrap">{{ dinero(producto.subtotal) }}</td>
+                            </tr>
+                        </tbody>
+                    </v-simple-table>
+                    <v-alert v-else type="info" text>No hay productos detallados guardados para esta venta.</v-alert>
+                    <div class="purchase-detail-totals">
+                        <span>Subtotal <b>{{ dinero(compraDetalle.subtotal) }}</b></span>
+                        <span v-if="Number(compraDetalle.descuento) > 0">Descuento <b>{{ dinero(compraDetalle.descuento) }}</b></span>
+                        <span class="purchase-detail-total">Total de la venta <b>{{ dinero(compraDetalle.total) }}</b></span>
+                    </div>
+                    <p v-if="compraDetalle.observaciones" class="mt-4 mb-0"><strong>Observaciones:</strong> {{ compraDetalle.observaciones }}</p>
+                </v-card-text>
+                <v-card-actions class="pa-4"><v-spacer /><v-btn text color="primary" @click="compraDetalle = null">Cerrar</v-btn></v-card-actions>
+            </v-card>
+        </v-dialog>
         <v-dialog :value="!!historial" max-width="650" @input="!$event && (historial = null)"><v-card
                 v-if="historial"><v-card-title>Abonos del préstamo #{{ historial.id }}<v-spacer /><v-btn icon
                         aria-label="Cerrar historial"
@@ -263,6 +308,7 @@ export default {
         errorDetalle: '',
         request: 0,
         historial: null,
+        compraDetalle: null,
         modalPrestamo: false,
         prestamoEditar: null,
         modalAbono: false,
@@ -298,6 +344,7 @@ export default {
         ],
         ventaHeaders: [
             { text: 'Venta', value: 'codigo' },
+            { text: 'Productos', value: 'productos', sortable: false },
             { text: 'Fecha', value: 'created_at' },
             { text: 'Pago', value: 'metodo_pago' },
             { text: 'Estado', value: 'estado' },
@@ -404,6 +451,7 @@ export default {
             this.cargar()
         },
         async ver(c) {
+            this.compraDetalle = null
             const n = ++this.request
             this.seleccionado = c
             this.modalDetalle = true
@@ -487,6 +535,18 @@ export default {
 }
 </script>
 <style scoped>
+.purchase-detail-card { border-radius: 18px !important; }
+.purchase-detail-code { color: #768897; font-size: 12px; }
+.purchase-detail-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px; margin-bottom: 20px; background: #f5f8fa; border-radius: 12px; }
+.purchase-detail-meta small, .purchase-detail-meta strong { display: block; }
+.purchase-detail-meta small { color: #7b8b98; font-size: 11px; margin-bottom: 4px; }
+.purchase-detail-meta strong { color: #284657; font-size: 13px; overflow-wrap: anywhere; }
+.purchase-detail-totals { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 0 auto; max-width: 300px; }
+.purchase-detail-totals span { display: flex; justify-content: space-between; gap: 24px; color: #6b7e8c; }
+.purchase-detail-totals b { color: #254a59; }
+.purchase-detail-totals .purchase-detail-total { padding-top: 12px; border-top: 1px solid #e0e8ee; color: #254a59; font-size: 16px; font-weight: 600; }
+@media (max-width: 400px) { .purchase-detail-meta { grid-template-columns: 1fr; } }
+
 .abono-balance-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border: 1px solid #dde8e8; border-radius: 14px; background: #f5f9f8; margin: 12px 0 16px; }
 .abono-balance-summary small, .abono-balance-summary strong { display: block; }
 .abono-balance-summary small { color: #6a7e88; font-size: 11px; margin-bottom: 4px; }

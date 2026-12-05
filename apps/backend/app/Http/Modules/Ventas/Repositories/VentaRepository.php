@@ -18,10 +18,10 @@ class VentaRepository
 
         if (! empty($data['buscar'])) {
             $ventas->where(function ($query) use ($data) {
-                $query->where('codigo', 'like', '%' . $data['buscar'] . '%')
-                    ->orWhere('cliente_nombre', 'like', '%' . $data['buscar'] . '%')
-                    ->orWhere('cliente_documento', 'like', '%' . $data['buscar'] . '%')
-                    ->orWhere('cliente_telefono', 'like', '%' . $data['buscar'] . '%');
+                $query->whereRaw('LOWER(codigo) LIKE ?', [mb_strtolower('%' . $data['buscar'] . '%', 'UTF-8')])
+                    ->orWhereRaw('LOWER(cliente_nombre) LIKE ?', [mb_strtolower('%' . $data['buscar'] . '%', 'UTF-8')])
+                    ->orWhereRaw('LOWER(cliente_documento) LIKE ?', [mb_strtolower('%' . $data['buscar'] . '%', 'UTF-8')])
+                    ->orWhereRaw('LOWER(cliente_telefono) LIKE ?', [mb_strtolower('%' . $data['buscar'] . '%', 'UTF-8')]);
             });
         }
 

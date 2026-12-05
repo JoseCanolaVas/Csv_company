@@ -1,0 +1,28 @@
+name: alianzacsv
+services:
+  database:
+    image: postgres:16-alpine
+    env_file: ../../env/alianza-database.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  backend:
+    image: alianzacsv-api:1.2
+    env_file: ../../env/alianza-backend.env
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - backend_storage:/var/www/html/storage
+      - ../../uploads:/var/www/html/storage/app/public
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  backend_storage:

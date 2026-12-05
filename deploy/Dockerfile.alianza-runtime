@@ -1,0 +1,13 @@
+# Reuse the already built amd64 PHP runtime and Composer dependencies.
+ARG RUNTIME_IMAGE=softnova-parametrizacion-api:local
+FROM ${RUNTIME_IMAGE}
+WORKDIR /var/www/html
+COPY apps/backend/app ./app
+COPY apps/backend/config ./config
+COPY apps/backend/routes ./routes
+COPY apps/backend/database ./database
+COPY apps/backend/resources ./resources
+COPY apps/backend/bootstrap/app.php ./bootstrap/app.php
+COPY apps/backend/docker/entrypoint.sh /usr/local/bin/embacolsa-entrypoint
+RUN rm -f .env bootstrap/cache/*.php storage/oauth-*.key \
+    && chmod +x /usr/local/bin/embacolsa-entrypoint

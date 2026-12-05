@@ -3,6 +3,7 @@ import { modules, canVisit } from '~/config/server-profile'
 export default async function ({ route, redirect, error, $axios }) {
   if (!process.client) return
   const path = route.path.replace(/\/+$/, '') || '/'
+  if (path === '/' || path === '/catalogo') return
   const token = sessionStorage.getItem('softnova_token')
   if (!token) return path === '/login' ? undefined : redirect('/login')
   let user

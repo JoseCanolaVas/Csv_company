@@ -16,10 +16,14 @@ class VentaService
     public function registrarVenta(array $data, ?int $usuarioId = null): Venta
     {
         $data = $this->normalizarDatosFormulario($data);
+        if (($data['metodo_pago'] ?? null) === 'credito') {
+            $data['fecha_vencimiento'] = \App\Support\VencimientoCredito::proximoDiaCinco();
+        }
+        $hoyNegocio = \Carbon\CarbonImmutable::now('America/Bogota')->toDateString();
 
         $validator = Validator::make($data, [
-            'cliente_id' => ['nullable', 'required_if:metodo_pago,credito', 'integer', 'exists:clientes,id'],
-            'fecha_vencimiento' => ['required_if:metodo_pago,credito', 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
+            'fecha_vencimiento' => ['required_if:metodo_pago,credito', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.$hoyNegocio],
             'interes' => ['nullable','numeric','decimal:0,2','min:0','max:100'],
             'cuotas' => ['required_if:metodo_pago,credito', 'nullable', 'integer', 'min:1', 'max:120'],
             'cliente_nombre' => ['nullable', 'string', 'max:255'],

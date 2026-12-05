@@ -24,8 +24,8 @@ class AuthServiceProvider extends ServiceProvider
     {
         Passport::loadKeysFrom(storage_path());
 
-        Gate::before(function ($user) {
-            return $user->es_super_admin ? true : null;
+        Gate::before(function ($user, string $ability) {
+            return $user->es_super_admin || in_array($ability, $user->permisosDisponibles(), true) ? true : null;
         });
     }
 }

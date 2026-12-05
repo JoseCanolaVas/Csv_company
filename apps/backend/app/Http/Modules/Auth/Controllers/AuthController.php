@@ -38,9 +38,7 @@ class AuthController extends Controller
                 $user->toArray(),
                 [
                     'roles' => $user->getRoleNames()->values(),
-                    'permisos' => $user->getAllPermissions()
-                        ->pluck('name')
-                        ->values(),
+                    'permisos' => $user->permisosDisponibles(),
                 ]
             ),
         ]);

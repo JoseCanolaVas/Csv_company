@@ -203,13 +203,13 @@ export default {
     methods: {
         formInicial() {
             return {
-                nombre_sitio: 'NovaCell',
+                nombre_sitio: 'CSV Company',
                 eyebrow: 'CELULARES, ACCESORIOS Y TECNOLOGÍA',
-                titulo: 'NovaCell',
+                titulo: 'CSV Company',
                 descripcion: 'Celulares y accesorios listos para cuidar, cargar y potenciar tu equipo: forros, cables, audífonos, vidrios templados, soportes y cargadores en un solo lugar.',
                 titulo_productos: 'Una muestra por cada categoría activa',
                 subtitulo_productos: 'Accesorios destacados',
-                etiqueta_catalogo: 'CATÁLOGO NOVACELL',
+                etiqueta_catalogo: 'CATÁLOGO CSV COMPANY',
                 titulo_catalogo: 'Accesorios y tecnología disponibles.',
                 descripcion_catalogo: 'Explora el portafolio publicado desde parametrización y filtra por nombre, categoría o marca: forros, cargadores, cables, audífonos, soportes y más.',
                 titulo_beneficios: 'Compra tecnología con asesoría real y sin vueltas.',
@@ -217,7 +217,7 @@ export default {
                 titulo_contacto: 'Cuéntanos qué accesorio necesitas.',
                 descripcion_contacto: 'Armamos una cotización rápida con opciones compatibles para tu equipo.',
                 telefono_whatsapp: '573188158107',
-                correo_contacto: 'comercial@embacolsa.com.co',
+                correo_contacto: '',
                 beneficios: [
                     { icon: 'mdi-cellphone-check', title: 'Compatibilidad clara', text: 'Te orientamos para elegir accesorios que sí funcionan con tu equipo.' },
                     { icon: 'mdi-shield-phone-outline', title: 'Protección completa', text: 'Forros, vidrios templados y soportes para cuidar tu celular todos los días.' },

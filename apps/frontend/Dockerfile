@@ -8,6 +8,9 @@ RUN npm ci
 
 COPY apps/frontend/ ./
 
+ARG BUSINESS_NAME="Alianza CSV"
+ENV BUSINESS_NAME=${BUSINESS_NAME}
+
 ARG API_URL=/api
 ARG BACKEND_URL=http://backend
 

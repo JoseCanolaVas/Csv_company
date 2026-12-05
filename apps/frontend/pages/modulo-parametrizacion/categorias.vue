@@ -27,7 +27,7 @@
 
                 <v-spacer />
 
-                <v-text-field v-model="buscar" dense outlined rounded clearable hide-details
+                <v-text-field v-uppercase-filter v-model="buscar" dense outlined rounded clearable hide-details
                     prepend-inner-icon="mdi-magnify" label="Buscar categoría" class="panel-search" />
             </v-card-title>
 

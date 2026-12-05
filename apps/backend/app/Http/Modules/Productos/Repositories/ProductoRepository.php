@@ -33,9 +33,9 @@ class ProductoRepository
 
         if (!empty($data['nombre'])) {
             $productos->where(function ($query) use ($data) {
-                $query->where('nombre', 'like', '%' . $data['nombre'] . '%')
-                    ->orWhere('descripcion', 'like', '%' . $data['nombre'] . '%')
-                    ->orWhere('unidad_medida', 'like', '%' . $data['nombre'] . '%');
+                $query->whereRaw('LOWER(nombre) LIKE ?', [mb_strtolower('%' . $data['nombre'] . '%', 'UTF-8')])
+                    ->orWhereRaw('LOWER(descripcion) LIKE ?', [mb_strtolower('%' . $data['nombre'] . '%', 'UTF-8')])
+                    ->orWhereRaw('LOWER(unidad_medida) LIKE ?', [mb_strtolower('%' . $data['nombre'] . '%', 'UTF-8')]);
             });
         }
 

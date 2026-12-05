@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 // });
 
 require __DIR__ . '/auth/auth.php';
+require __DIR__ . '/publico.php';
 Route::middleware('auth:api')->group(function () {
     require __DIR__ . '/usuarios/usuarios.php';
     require __DIR__ . '/categorias/categorias.php';

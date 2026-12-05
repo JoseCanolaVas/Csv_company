@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('bodegas')->group(function () {
     Route::controller(BodegaController::class)->group(function () {
-        Route::get('/listar', 'listarBodegas');
+        Route::get('/listar', 'listarBodegas')->middleware('permission:bodegas.ver|productos.ver|inventario.ver|ventas.crear|panel.ver');
         Route::post('/crear', 'crearBodega')->middleware(['auth:api', 'can:bodegas.crear']);
         Route::put('/actualizar/{id}', 'actualizarBodega')->middleware(['auth:api', 'can:bodegas.editar']);
     });

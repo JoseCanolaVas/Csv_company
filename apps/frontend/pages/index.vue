@@ -12,18 +12,44 @@
         <v-container class="hero-inner">
           <div class="hero-copy">
             <span class="eyebrow">{{ configuracionSitio.eyebrow }}</span>
-            <h1>{{ configuracionSitio.titulo ?? '¡ SITIO WEB DESACTIVADO ! ' }}</h1>
-            <p>{{ configuracionSitio.descripcion ?? 'contacta a softnova para poder activar tu servicio '}}</p>
+            <h1>
+              {{ configuracionSitio.titulo ?? "¡ SITIO WEB DESACTIVADO ! " }}
+            </h1>
+            <p>
+              {{
+                configuracionSitio.descripcion ??
+                "contacta a CSV Company para poder activar tu servicio "
+              }}
+            </p>
 
             <div class="hero-actions">
-              <v-btn x-large rounded depressed class="brand-primary-btn" :to="{ path: '/', hash: '#productos' }">
+              <v-btn
+                x-large
+                rounded
+                depressed
+                class="brand-primary-btn"
+                :to="{ path: '/', hash: '#productos' }"
+              >
                 Ver productos
                 <v-icon right>mdi-arrow-right</v-icon>
               </v-btn>
-              <v-btn x-large rounded outlined color="white" :to="{ path: '/catalogo' }">
+              <v-btn
+                x-large
+                rounded
+                outlined
+                color="white"
+                :to="{ path: '/catalogo' }"
+              >
                 Ver catálogo completo
               </v-btn>
-              <v-btn x-large rounded outlined color="white" :href="whatsappUrl" target="_blank">
+              <v-btn
+                x-large
+                rounded
+                outlined
+                color="white"
+                :href="whatsappUrl"
+                target="_blank"
+              >
                 Cotizar por WhatsApp
               </v-btn>
             </div>
@@ -37,7 +63,7 @@
           </div>
 
           <div v-if="bannerActual" class="hero-products-figure">
-            <img :src="bannerActual" alt="Banner NovaCell">
+            <img :src="bannerActual" alt="Banner CSV Company" />
             <div class="hero-floating-card">
               <v-icon color="#1e88e5">mdi-cellphone-check</v-icon>
               <div>
@@ -53,9 +79,14 @@
         <v-container>
           <div class="section-heading products-heading">
             <div>
-              <span class="eyebrow blue">{{ configuracionSitio.subtitulo_productos }}</span>
+              <span class="eyebrow blue">{{
+                configuracionSitio.subtitulo_productos
+              }}</span>
               <h2>{{ tituloProductos }}</h2>
-              <p class="section-lead">Productos reales del panel, organizados para vender tecnología sin enredos.</p>
+              <p class="section-lead">
+                Productos reales del panel, organizados para vender tecnología
+                sin enredos.
+              </p>
             </div>
             <v-chip color="primary" outlined>
               {{ productosIndex.length }} visibles
@@ -63,25 +94,52 @@
           </div>
 
           <v-row>
-            <v-col v-for="product in productosIndexPaginados" :key="product.title" cols="12" sm="6" lg="3">
+            <v-col
+              v-for="product in productosIndexPaginados"
+              :key="product.title"
+              cols="12"
+              sm="6"
+              lg="3"
+            >
               <v-card class="product-card" outlined height="100%">
                 <div class="product-visual" :class="product.class">
-                  <v-img v-if="product.image" :src="product.image" height="175" cover />
+                  <v-img
+                    v-if="product.image"
+                    :src="product.image"
+                    height="175"
+                    cover
+                  />
                   <v-icon v-else>{{ product.icon }}</v-icon>
                 </div>
                 <v-card-text>
                   <div class="product-type">{{ product.type }}</div>
                   <h3>{{ product.title }}</h3>
                   <p>{{ product.text }}</p>
-                  <v-chip x-small :color="productoAgotado(product) ? 'error' : 'success'" text-color="white">
+                  <v-chip
+                    x-small
+                    :color="productoAgotado(product) ? 'error' : 'success'"
+                    text-color="white"
+                  >
                     <v-icon left x-small>
-                      {{ productoAgotado(product) ? 'mdi-cart-off' : 'mdi-package-check' }}
+                      {{
+                        productoAgotado(product)
+                          ? "mdi-cart-off"
+                          : "mdi-package-check"
+                      }}
                     </v-icon>
-                    {{ productoAgotado(product) ? 'Agotado' : `${product.stock} disponibles` }}
+                    {{
+                      productoAgotado(product)
+                        ? "Agotado"
+                        : `${product.stock} disponibles`
+                    }}
                   </v-chip>
                 </v-card-text>
                 <v-card-actions class="product-card-actions">
-                  <v-btn text color="primary" @click="seleccionarProducto(product)">
+                  <v-btn
+                    text
+                    color="primary"
+                    @click="seleccionarProducto(product)"
+                  >
                     Ver en catálogo
                     <v-icon right small>mdi-arrow-right</v-icon>
                   </v-btn>
@@ -93,8 +151,12 @@
                     :disabled="productoAgotado(product)"
                     @click.stop="agregarAlCarrito(product)"
                   >
-                    <v-icon left small>{{ productoAgotado(product) ? 'mdi-cart-off' : 'mdi-cart-plus' }}</v-icon>
-                    {{ productoAgotado(product) ? 'Agotado' : 'Añadir' }}
+                    <v-icon left small>{{
+                      productoAgotado(product)
+                        ? "mdi-cart-off"
+                        : "mdi-cart-plus"
+                    }}</v-icon>
+                    {{ productoAgotado(product) ? "Agotado" : "Añadir" }}
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -113,7 +175,8 @@
 
           <div v-if="totalPaginasIndex > 1" class="home-pagination">
             <span>
-              Mostrando {{ productosIndexPaginados.length }} de {{ productosIndex.length }} destacados
+              Mostrando {{ productosIndexPaginados.length }} de
+              {{ productosIndex.length }} destacados
             </span>
 
             <v-pagination
@@ -137,7 +200,11 @@
             </v-col>
             <v-col cols="12" md="7">
               <div class="benefit-grid">
-                <div v-for="benefit in benefitsActuales" :key="benefit.title" class="benefit-item">
+                <div
+                  v-for="benefit in benefitsActuales"
+                  :key="benefit.title"
+                  class="benefit-item"
+                >
                   <v-icon color="primary">{{ benefit.icon }}</v-icon>
                   <div>
                     <strong>{{ benefit.title }}</strong>
@@ -158,8 +225,14 @@
             <p>{{ configuracionSitio.descripcion_contacto }}</p>
           </div>
           <div class="contact-actions">
-            <v-btn x-large rounded color="white" class="primary--text" :href="whatsappUrl"
-              target="_blank">
+            <v-btn
+              x-large
+              rounded
+              color="white"
+              class="primary--text"
+              :href="whatsappUrl"
+              target="_blank"
+            >
               <v-icon left>mdi-whatsapp</v-icon>
               WhatsApp
             </v-btn>
@@ -173,17 +246,19 @@
 
     <footer class="store-footer">
       <v-container class="footer-inner">
-        <span>© {{ new Date().getFullYear() }} {{ configuracionSitio.nombre_sitio }}</span>
-        <span>Desarrollado por SOFTNOVA SOLUTIONS</span>
+        <span
+          >© {{ new Date().getFullYear() }}
+          {{ configuracionSitio.nombre_sitio }}</span
+        >
+        <span></span>
       </v-container>
     </footer>
-
   </v-app>
 </template>
 
 <script>
 export default {
-  name: 'IndexPage',
+  name: "IndexPage",
 
   data() {
     return {
@@ -194,81 +269,86 @@ export default {
       paginaIndex: 1,
       productosPorPaginaIndex: 4,
       configuracionSitio: {
-        nombre_sitio: '',
-        eyebrow: '',
-        titulo: '',
-        descripcion: '',
-        titulo_productos: '',
-        subtitulo_productos: '',
-        titulo_beneficios: '',
-        descripcion_beneficios: '',
-        titulo_contacto: '',
-        descripcion_contacto: '',
-        telefono_whatsapp: '',
-        correo_contacto: '',
+        nombre_sitio: "",
+        eyebrow: "",
+        titulo: "",
+        descripcion: "",
+        titulo_productos: "",
+        subtitulo_productos: "",
+        titulo_beneficios: "",
+        descripcion_beneficios: "",
+        titulo_contacto: "",
+        descripcion_contacto: "",
+        telefono_whatsapp: "",
+        correo_contacto: "",
         beneficios: [],
         colores: {
-          primario: '#0f2c61',
-          secundario: '#0d7880',
-          acento: '#1e88e5',
-          fondo: '#f4f8fb',
+          primario: "#0f2c61",
+          secundario: "#0d7880",
+          acento: "#1e88e5",
+          fondo: "#f4f8fb",
         },
       },
       metricasHero: [
-        { value: '24/7', label: 'Catálogo disponible' },
-        { value: '+50', label: 'Accesorios útiles' },
-        { value: 'Tech', label: 'Asesoría compatible' },
+        { value: "24/7", label: "Catálogo disponible" },
+        { value: "+50", label: "Accesorios útiles" },
+        { value: "Tech", label: "Asesoría compatible" },
       ],
-    }
+    };
   },
 
   computed: {
     logoActual() {
-      return this.obtenerImagenPorTipo('logo') || '/images/novacell.png'
+      return this.obtenerImagenPorTipo("logo") || "/images/csvCompany.png";
     },
 
     bannerActual() {
-      return this.obtenerImagenPorTipo('banner') ||
-        this.obtenerImagenPorTipo('principal') ||
-        '/images/novacell-hero-tech.png'
+      return (
+        this.obtenerImagenPorTipo("banner") ||
+        this.obtenerImagenPorTipo("principal") ||
+        "/images/novacell-hero-tech.png"
+      );
     },
 
     categoriasIndex() {
       const categoriasActivas = this.categoriasParametrizadas
-        .filter(categoria => this.estaActivo(categoria.estado))
-        .map(categoria => ({
+        .filter((categoria) => this.estaActivo(categoria.estado))
+        .map((categoria) => ({
           id: categoria.id,
           name: categoria.nombre,
-          icon: 'mdi-format-list-bulleted-type',
-        }))
+          icon: "mdi-format-list-bulleted-type",
+        }));
 
-      return categoriasActivas
+      return categoriasActivas;
     },
 
     opcionesCategorias() {
-      return this.categoriasIndex
+      return this.categoriasIndex;
     },
 
     productosIndex() {
-      const categoriasVistas = new Set()
+      const categoriasVistas = new Set();
       const productosActivos = this.productosParametrizados
-        .filter(producto => this.estaActivo(producto.estado))
+        .filter((producto) => this.estaActivo(producto.estado))
         .filter((producto) => {
-          const categoriaId = producto.categoria_id || producto.categoria?.id || `sin-${producto.id}`
+          const categoriaId =
+            producto.categoria_id ||
+            producto.categoria?.id ||
+            `sin-${producto.id}`;
 
           if (categoriasVistas.has(categoriaId)) {
-            return false
+            return false;
           }
 
-          categoriasVistas.add(categoriaId)
-          return true
+          categoriasVistas.add(categoriaId);
+          return true;
         })
         .map((producto, index) => ({
           id: producto.id,
           categoryId: producto.categoria_id || producto.categoria?.id,
-          type: producto.categoria?.nombre || 'Producto',
+          type: producto.categoria?.nombre || "Producto",
           title: producto.nombre,
-          text: producto.descripcion || 'Sin descripción registrada.',
+          text: producto.descripcion || "Sin descripción registrada.",
           icon: this.obtenerIconoProducto(producto),
           class: this.obtenerClaseVisual(index),
           image: this.resolverImagen(producto.ruta_imagen),
@@ -279,81 +359,91 @@ export default {
           precioOriginal: producto.precio,
           stock: Number(producto.stock || 0),
           bodega: producto.bodega?.nombre || producto.bodega_nombre || null,
-        }))
+        }));
 
-      return productosActivos
+      return productosActivos;
     },
 
     tituloProductos() {
-      return this.configuracionSitio.titulo_productos
+      return this.configuracionSitio.titulo_productos;
     },
 
     benefitsActuales() {
-      return this.configuracionSitio.beneficios || []
+      return this.configuracionSitio.beneficios || [];
     },
 
     coloresMarca() {
       return {
-        primario: '#0f2c61',
-        secundario: '#0d7880',
-        acento: '#1e88e5',
-        fondo: '#f4f8fb',
+        primario: "#0f2c61",
+        secundario: "#0d7880",
+        acento: "#1e88e5",
+        fondo: "#f4f8fb",
         ...(this.configuracionSitio.colores || {}),
-      }
+      };
     },
 
     variablesMarca() {
       return {
-        '--brand-primary': this.coloresMarca.primario,
-        '--brand-secondary': this.coloresMarca.secundario,
-        '--brand-accent': this.coloresMarca.acento,
-        '--brand-bg': this.coloresMarca.fondo,
-      }
+        "--brand-primary": this.coloresMarca.primario,
+        "--brand-secondary": this.coloresMarca.secundario,
+        "--brand-accent": this.coloresMarca.acento,
+        "--brand-bg": this.coloresMarca.fondo,
+      };
     },
 
     whatsappUrl() {
-      const telefono = this.configuracionSitio.telefono_whatsapp || '573188158107'
-      const mensaje = `Hola, quiero cotizar productos de ${this.configuracionSitio.nombre_sitio || 'NovaCell'}`
+      const telefono =
+        this.configuracionSitio.telefono_whatsapp || "573188158107";
+      const mensaje = `Hola, quiero cotizar productos de ${
+        this.configuracionSitio.nombre_sitio || "CSV Company"
+      }`;
 
-      return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`
+      return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
     },
 
     correoUrl() {
-      return `mailto:${this.configuracionSitio.correo_contacto || 'comercial@embacolsa.com.co'}`
+      return `mailto:${
+        this.configuracionSitio.correo_contacto || ""
+      }`;
     },
 
     totalItemsCarrito() {
-      return this.carrito.reduce((total, item) => total + Number(item.cantidad || 0), 0)
+      return this.carrito.reduce(
+        (total, item) => total + Number(item.cantidad || 0),
+        0
+      );
     },
 
     totalPaginasIndex() {
-      return Math.ceil(this.productosIndex.length / this.productosPorPaginaIndex)
+      return Math.ceil(
+        this.productosIndex.length / this.productosPorPaginaIndex
+      );
     },
 
     productosIndexPaginados() {
-      const inicio = (this.paginaIndex - 1) * this.productosPorPaginaIndex
-      const fin = inicio + this.productosPorPaginaIndex
+      const inicio = (this.paginaIndex - 1) * this.productosPorPaginaIndex;
+      const fin = inicio + this.productosPorPaginaIndex;
 
-      return this.productosIndex.slice(inicio, fin)
+      return this.productosIndex.slice(inicio, fin);
     },
   },
 
   mounted() {
-    this.cargarCarrito()
-    this.cargarParametrizacion()
+    this.cargarCarrito();
+    this.cargarParametrizacion();
   },
 
   watch: {
     productosIndex() {
       if (this.paginaIndex > this.totalPaginasIndex) {
-        this.paginaIndex = this.totalPaginasIndex || 1
+        this.paginaIndex = this.totalPaginasIndex || 1;
       }
     },
   },
 
   methods: {
     productoAgotado(producto) {
-      return !producto || Number(producto.stock || 0) <= 0
+      return !producto || Number(producto.stock || 0) <= 0;
     },
 
     async cargarParametrizacion() {
@@ -362,38 +452,38 @@ export default {
         this.listarProductos(),
         this.listarImagenes(),
         this.obtenerConfiguracionSitio(),
-      ])
+      ]);
     },
 
     configuracionPorDefecto() {
       return {
-        nombre_sitio: '',
-        eyebrow: '',
-        titulo: '',
-        descripcion: '',
-        titulo_productos: '',
-        subtitulo_productos: '',
-        titulo_beneficios: '',
-        descripcion_beneficios: '',
-        titulo_contacto: '',
-        descripcion_contacto: '',
-        telefono_whatsapp: '',
-        correo_contacto: '',
+        nombre_sitio: "",
+        eyebrow: "",
+        titulo: "",
+        descripcion: "",
+        titulo_productos: "",
+        subtitulo_productos: "",
+        titulo_beneficios: "",
+        descripcion_beneficios: "",
+        titulo_contacto: "",
+        descripcion_contacto: "",
+        telefono_whatsapp: "",
+        correo_contacto: "",
         beneficios: [],
         colores: {
-          primario: '#0f2c61',
-          secundario: '#0d7880',
-          acento: '#1e88e5',
-          fondo: '#f4f8fb',
+          primario: "#0f2c61",
+          secundario: "#0d7880",
+          acento: "#1e88e5",
+          fondo: "#f4f8fb",
         },
-      }
+      };
     },
 
     async obtenerConfiguracionSitio() {
       try {
-        const response = await this.$axios.get('/sitio-publico/configuracion')
-        const data = response.data || {}
-        const base = this.configuracionPorDefecto()
+        const response = await this.$axios.get("/publico/sitio-publico/configuracion");
+        const data = response.data || {};
+        const base = this.configuracionPorDefecto();
 
         this.configuracionSitio = {
           ...base,
@@ -403,125 +493,138 @@ export default {
             ...(data.colores || {}),
           },
           beneficios: data.beneficios || [],
-        }
+        };
       } catch (error) {
-        this.configuracionSitio = this.configuracionPorDefecto()
+        this.configuracionSitio = this.configuracionPorDefecto();
       }
     },
 
     async listarCategorias() {
       try {
-        const response = await this.$axios.get('/categorias/listar')
-        this.categoriasParametrizadas = response.data || []
+        const response = await this.$axios.get("/publico/categorias/listar");
+        this.categoriasParametrizadas = response.data || [];
       } catch (error) {
-        this.categoriasParametrizadas = []
+        this.categoriasParametrizadas = [];
       }
     },
 
     async listarProductos() {
       try {
-        const response = await this.$axios.post('/productos/listar', {
+        const response = await this.$axios.post("/publico/productos/listar", {
           estado: true,
           uno_por_categoria: true,
-        })
-        this.productosParametrizados = response.data || []
+        });
+        this.productosParametrizados = response.data || [];
       } catch (error) {
-        this.productosParametrizados = []
+        this.productosParametrizados = [];
       }
     },
 
     async listarImagenes() {
       try {
-        const response = await this.$axios.get('/imagenes/listar')
-        this.imagenesParametrizadas = response.data || []
+        const response = await this.$axios.get("/publico/imagenes/listar");
+        this.imagenesParametrizadas = response.data || [];
       } catch (error) {
-        this.imagenesParametrizadas = []
+        this.imagenesParametrizadas = [];
       }
     },
 
     obtenerImagenPorTipo(tipoBuscado) {
       const imagen = this.imagenesParametrizadas.find((item) => {
-        const nombreTipo = item.tipo_imagen?.nombre || item.tipoImagen?.nombre || ''
+        const nombreTipo =
+          item.tipo_imagen?.nombre || item.tipoImagen?.nombre || "";
 
-        return nombreTipo.toLowerCase().includes(tipoBuscado)
-      })
+        return nombreTipo.toLowerCase().includes(tipoBuscado);
+      });
 
-      return imagen ? this.resolverImagen(imagen.ruta) : null
+      return imagen ? this.resolverImagen(imagen.ruta) : null;
     },
 
     resolverImagen(rutaImagen) {
       if (!rutaImagen) {
-        return null
+        return null;
       }
 
-      if (rutaImagen.startsWith('http') || rutaImagen.startsWith('blob:')) {
-        return rutaImagen
+      if (rutaImagen.startsWith("http") || rutaImagen.startsWith("blob:")) {
+        return rutaImagen;
       }
 
-      const apiUrl = this.$axios?.defaults?.baseURL ||
+      const apiUrl =
+        this.$axios?.defaults?.baseURL ||
         this.$config?.API_URL ||
-        'http://localhost:8000/api'
-      const backendUrl = apiUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')
-      const ruta = rutaImagen.startsWith('/') ? rutaImagen : `/${rutaImagen}`
+        "http://localhost:8000/api";
+      const backendUrl = apiUrl.replace(/\/api\/?$/, "").replace(/\/$/, "");
+      const ruta = rutaImagen.startsWith("/") ? rutaImagen : `/${rutaImagen}`;
 
-      return `${backendUrl}${ruta}`
+      return `${backendUrl}${ruta}`;
     },
 
     estaActivo(estado) {
-      return estado === true || estado === 1 || estado === '1'
+      return estado === true || estado === 1 || estado === "1";
     },
 
     obtenerIconoProducto(producto) {
-      const categoria = producto.categoria?.nombre || producto.categoria_nombre || ''
-      const nombre = categoria.toLowerCase()
+      const categoria =
+        producto.categoria?.nombre || producto.categoria_nombre || "";
+      const nombre = categoria.toLowerCase();
 
-      if (nombre.includes('forro') || nombre.includes('funda') || nombre.includes('case')) {
-        return 'mdi-shield-phone-outline'
+      if (
+        nombre.includes("forro") ||
+        nombre.includes("funda") ||
+        nombre.includes("case")
+      ) {
+        return "mdi-shield-phone-outline";
       }
 
-      if (nombre.includes('cable') || nombre.includes('adaptador')) {
-        return 'mdi-usb-port'
+      if (nombre.includes("cable") || nombre.includes("adaptador")) {
+        return "mdi-usb-port";
       }
 
-      if (nombre.includes('audífono') || nombre.includes('audifono') || nombre.includes('audio')) {
-        return 'mdi-headphones'
+      if (
+        nombre.includes("audífono") ||
+        nombre.includes("audifono") ||
+        nombre.includes("audio")
+      ) {
+        return "mdi-headphones";
       }
 
-      if (nombre.includes('vidrio') || nombre.includes('templado')) {
-        return 'mdi-cellphone-screenshot'
+      if (nombre.includes("vidrio") || nombre.includes("templado")) {
+        return "mdi-cellphone-screenshot";
       }
 
-      if (nombre.includes('soporte') || nombre.includes('carro')) {
-        return 'mdi-car-connected'
+      if (nombre.includes("soporte") || nombre.includes("carro")) {
+        return "mdi-car-connected";
       }
 
-      if (nombre.includes('cargador') || nombre.includes('carga')) {
-        return 'mdi-battery-charging-high'
+      if (nombre.includes("cargador") || nombre.includes("carga")) {
+        return "mdi-battery-charging-high";
       }
 
-      return 'mdi-cellphone-link'
+      return "mdi-cellphone-link";
     },
 
     obtenerClaseVisual(index) {
-      return ['visual-cyan', 'visual-blue', 'visual-gold', 'visual-green'][index % 4]
+      return ["visual-cyan", "visual-blue", "visual-gold", "visual-green"][
+        index % 4
+      ];
     },
 
     seleccionarProducto(product) {
       this.$router.push({
-        path: '/catalogo',
+        path: "/catalogo",
         query: {
           buscar: product.title,
         },
-      })
+      });
     },
 
     abrirCarrito() {
       this.$router.push({
-        path: '/catalogo',
+        path: "/catalogo",
         query: {
-          carrito: '1',
+          carrito: "1",
         },
-      })
+      });
     },
 
     normalizarProductoCarrito(producto) {
@@ -539,85 +642,95 @@ export default {
         image: producto.image,
         icon: producto.icon,
         cantidad: 1,
-      }
+      };
     },
 
     agregarAlCarrito(producto) {
       if (!producto) {
-        return
+        return;
       }
 
       if (this.productoAgotado(producto)) {
         if (this.$toast) {
-          this.$toast.warning('Este producto está agotado y no se puede agregar al carrito.')
+          this.$toast.warning(
+            "Este producto está agotado y no se puede agregar al carrito."
+          );
         }
 
-        return
+        return;
       }
 
-      const item = this.carrito.find(productoCarrito => String(productoCarrito.id) === String(producto.id))
+      const item = this.carrito.find(
+        (productoCarrito) => String(productoCarrito.id) === String(producto.id)
+      );
 
       if (item) {
-        if (Number(item.stock || 0) > 0 && item.cantidad >= Number(item.stock)) {
+        if (
+          Number(item.stock || 0) > 0 &&
+          item.cantidad >= Number(item.stock)
+        ) {
           if (this.$toast) {
-            this.$toast.warning('Ya agregaste todo el stock disponible de este producto.')
+            this.$toast.warning(
+              "Ya agregaste todo el stock disponible de este producto."
+            );
           }
 
-          return
+          return;
         }
 
-        item.cantidad += 1
+        item.cantidad += 1;
       } else {
-        this.carrito.push(this.normalizarProductoCarrito(producto))
+        this.carrito.push(this.normalizarProductoCarrito(producto));
       }
 
-      this.guardarCarrito()
+      this.guardarCarrito();
 
       if (this.$toast) {
-        this.$toast.success('Producto agregado al carrito.')
+        this.$toast.success("Producto agregado al carrito.");
       }
     },
 
     guardarCarrito() {
       if (!process.client) {
-        return
+        return;
       }
 
-      localStorage.setItem('novacell_cart', JSON.stringify(this.carrito))
+      localStorage.setItem("novacell_cart", JSON.stringify(this.carrito));
     },
 
     cargarCarrito() {
       if (!process.client) {
-        return
+        return;
       }
 
       try {
-        this.carrito = JSON.parse(localStorage.getItem('novacell_cart') || '[]')
+        this.carrito = JSON.parse(
+          localStorage.getItem("novacell_cart") || "[]"
+        );
       } catch (error) {
-        this.carrito = []
+        this.carrito = [];
       }
     },
 
     formatearPrecio(precio) {
-      if (precio === null || precio === undefined || precio === '') {
-        return null
+      if (precio === null || precio === undefined || precio === "") {
+        return null;
       }
 
-      const valor = Number(precio)
+      const valor = Number(precio);
 
       if (Number.isNaN(valor)) {
-        return precio
+        return precio;
       }
 
-      return new Intl.NumberFormat('es-CO', {
-        style: 'currency',
-        currency: 'COP',
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
         minimumFractionDigits: 0,
-      }).format(valor)
+      }).format(valor);
     },
-
   },
-}
+};
 </script>
 <style scoped>
 .storefront {
@@ -627,11 +740,18 @@ export default {
 }
 
 .hero-section {
-  background:
-    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
-    radial-gradient(circle at 78% 14%, rgba(114, 237, 240, .25), transparent 28%),
-    radial-gradient(circle at 18% 68%, rgba(30, 136, 229, .23), transparent 32%),
+  background: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(
+      circle at 78% 14%,
+      rgba(114, 237, 240, 0.25),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 18% 68%,
+      rgba(30, 136, 229, 0.23),
+      transparent 32%
+    ),
     linear-gradient(110deg, #071f42 0%, #0f4f7c 56%, #0d7880 100%);
   background-size: 42px 42px, 42px 42px, auto, auto, auto;
   color: #fff;
@@ -640,13 +760,16 @@ export default {
 }
 
 .hero-section::before {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, .18) 0 1px, transparent 1px),
-    linear-gradient(100deg, rgba(255, 255, 255, .12), transparent 42%);
+  background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.18) 0 1px,
+      transparent 1px
+    ),
+    linear-gradient(100deg, rgba(255, 255, 255, 0.12), transparent 42%);
   background-size: 24px 24px, auto;
-  content: '';
+  content: "";
   inset: 0;
-  opacity: .32;
+  opacity: 0.32;
   pointer-events: none;
   position: absolute;
 }
@@ -655,7 +778,7 @@ export default {
   align-items: center;
   display: grid;
   gap: 44px;
-  grid-template-columns: minmax(0, .92fr) minmax(360px, 1.08fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(360px, 1.08fr);
   min-height: 610px;
   padding-bottom: 72px;
   padding-top: 96px;
@@ -686,9 +809,9 @@ export default {
   font-size: clamp(54px, 8vw, 96px);
   font-weight: 950;
   letter-spacing: -3px;
-  line-height: .95;
+  line-height: 0.95;
   margin: 16px 0;
-  text-shadow: 0 20px 50px rgba(0, 0, 0, .24);
+  text-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
 }
 
 .hero-copy p {
@@ -706,15 +829,9 @@ export default {
 }
 
 .brand-primary-btn {
-  background:
-    linear-gradient(
-      135deg,
-      #071f42,
-      #0d7880
-    ) !important;
+  background: linear-gradient(135deg, #071f42, #0d7880) !important;
 
-  box-shadow:
-    0 18px 38px rgba(11, 94, 215, .32) !important;
+  box-shadow: 0 18px 38px rgba(11, 94, 215, 0.32) !important;
 
   color: #fff !important;
   font-weight: 950;
@@ -722,8 +839,8 @@ export default {
 
 .hero-trust-strip {
   backdrop-filter: blur(14px);
-  background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 22px;
   display: flex;
   flex-wrap: wrap;
@@ -733,7 +850,7 @@ export default {
 }
 
 .hero-trust-strip div {
-  border-right: 1px solid rgba(255, 255, 255, .15);
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
   min-width: 138px;
   padding: 14px 18px;
 }
@@ -754,10 +871,10 @@ export default {
 }
 
 .hero-trust-strip span {
-  color: rgba(255, 255, 255, .76);
+  color: rgba(255, 255, 255, 0.76);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
@@ -769,9 +886,9 @@ export default {
 }
 
 .hero-products-figure img {
-  border: 1px solid rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 30px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, .28);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
   display: block;
   height: min(48vw, 470px);
   object-fit: cover;
@@ -782,17 +899,16 @@ export default {
   align-items: center;
   backdrop-filter: blur(16px);
 
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, .97),
-      rgba(242, 247, 255, .94)
-    );
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(242, 247, 255, 0.94)
+  );
 
-  border: 1px solid rgba(255, 255, 255, .68);
+  border: 1px solid rgba(255, 255, 255, 0.68);
   border-radius: 18px;
   bottom: 18px;
-  box-shadow: 0 24px 52px rgba(6, 29, 67, .22);
+  box-shadow: 0 24px 52px rgba(6, 29, 67, 0.22);
   color: #061d43;
   display: flex;
   gap: 12px;
@@ -863,37 +979,26 @@ export default {
   background: #fff !important;
   border: 1px solid #dce8f5 !important;
   border-radius: 24px !important;
-  box-shadow: 0 14px 34px rgba(6, 29, 67, .08) !important;
+  box-shadow: 0 14px 34px rgba(6, 29, 67, 0.08) !important;
   overflow: hidden;
-  transition:
-    transform .2s ease,
-    box-shadow .2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .product-card:hover {
-  box-shadow: 0 28px 58px rgba(6, 29, 67, .16) !important;
+  box-shadow: 0 28px 58px rgba(6, 29, 67, 0.16) !important;
   transform: translateY(-6px);
 }
 
 .product-visual {
   align-items: center;
 
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 30% 20%,
-      rgba(0, 200, 255, .16),
+      rgba(0, 200, 255, 0.16),
       transparent 28%
     ),
-    radial-gradient(
-      circle at 85% 80%,
-      rgba(13, 120, 128, .10),
-      transparent 30%
-    ),
-    linear-gradient(
-      145deg,
-      #f8fbff,
-      #e8f1fb
-    );
+    radial-gradient(circle at 85% 80%, rgba(13, 120, 128, 0.1), transparent 30%),
+    linear-gradient(145deg, #f8fbff, #e8f1fb);
 
   display: flex;
   height: 245px;
@@ -929,29 +1034,20 @@ export default {
 .visual-blue,
 .visual-gold,
 .visual-green {
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 30% 20%,
-      rgba(0, 200, 255, .16),
+      rgba(0, 200, 255, 0.16),
       transparent 28%
     ),
-    radial-gradient(
-      circle at 85% 80%,
-      rgba(13, 120, 128, .10),
-      transparent 30%
-    ),
-    linear-gradient(
-      145deg,
-      #f8fbff,
-      #e8f1fb
-    );
+    radial-gradient(circle at 85% 80%, rgba(13, 120, 128, 0.1), transparent 30%),
+    linear-gradient(145deg, #f8fbff, #e8f1fb);
 }
 
 .product-type {
   color: #0b5ed7;
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
@@ -959,7 +1055,7 @@ export default {
   color: #061d43;
   font-size: 23px;
   font-weight: 950;
-  letter-spacing: -.4px;
+  letter-spacing: -0.4px;
   line-height: 1.12;
   margin: 12px 0 10px;
 }
@@ -989,16 +1085,16 @@ export default {
 .cart-add-mini {
   background: linear-gradient(135deg, #071f42, #0f4f7c 58%, #0d7880) !important;
   border: 0 !important;
-  box-shadow: 0 14px 28px rgba(7, 31, 66, .22) !important;
+  box-shadow: 0 14px 28px rgba(7, 31, 66, 0.22) !important;
   color: #fff !important;
   font-size: 12px;
   font-weight: 950;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
 }
 
 .cart-add-mini:hover {
   background: linear-gradient(135deg, #08244c, #12608f 58%, #11939a) !important;
-  box-shadow: 0 18px 34px rgba(7, 31, 66, .30) !important;
+  box-shadow: 0 18px 34px rgba(7, 31, 66, 0.3) !important;
 }
 
 .cart-add-mini.v-btn--disabled {
@@ -1013,7 +1109,7 @@ export default {
   background: #fff;
   border: 1px solid #dce8f5;
   border-radius: 22px;
-  box-shadow: 0 14px 34px rgba(6, 29, 67, .07);
+  box-shadow: 0 14px 34px rgba(6, 29, 67, 0.07);
   display: flex;
   gap: 18px;
   justify-content: space-between;
@@ -1034,22 +1130,17 @@ export default {
 .empty-products {
   align-items: center;
 
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 30% 20%,
-      rgba(11, 94, 215, .10),
+      rgba(11, 94, 215, 0.1),
       transparent 28%
     ),
     radial-gradient(
       circle at 80% 80%,
-      rgba(13, 120, 128, .07),
+      rgba(13, 120, 128, 0.07),
       transparent 28%
     ),
-    linear-gradient(
-      145deg,
-      #ffffff,
-      #f5f9ff
-    );
+    linear-gradient(145deg, #ffffff, #f5f9ff);
 
   border: 1px dashed #b6cde5;
   border-radius: 24px;
@@ -1080,15 +1171,14 @@ export default {
 ========================================= */
 
 .operation-section {
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 10% 20%,
-      rgba(11, 94, 215, .09),
+      rgba(11, 94, 215, 0.09),
       transparent 24%
     ),
     radial-gradient(
       circle at 92% 75%,
-      rgba(13, 120, 128, .07),
+      rgba(13, 120, 128, 0.07),
       transparent 26%
     ),
     #fff;
@@ -1110,16 +1200,11 @@ export default {
 .benefit-item {
   align-items: flex-start;
 
-  background:
-    linear-gradient(
-      145deg,
-      #ffffff,
-      #f4f8ff
-    );
+  background: linear-gradient(145deg, #ffffff, #f4f8ff);
 
   border: 1px solid #dce8f5;
   border-radius: 18px;
-  box-shadow: 0 12px 28px rgba(6, 29, 67, .06);
+  box-shadow: 0 12px 28px rgba(6, 29, 67, 0.06);
   display: flex;
   gap: 14px;
   min-height: 132px;
@@ -1138,23 +1223,17 @@ export default {
 ========================================= */
 
 .contact-section {
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 80% 20%,
-      rgba(255, 255, 255, .22),
+      rgba(255, 255, 255, 0.22),
       transparent 26%
     ),
     radial-gradient(
       circle at 15% 80%,
-      rgba(114, 237, 240, .18),
+      rgba(114, 237, 240, 0.18),
       transparent 28%
     ),
-    linear-gradient(
-      105deg,
-      #061d43,
-      #0f4f7c 52%,
-      #0d7880
-    );
+    linear-gradient(105deg, #061d43, #0f4f7c 52%, #0d7880);
 
   color: #fff;
   padding: 54px 0;
@@ -1184,12 +1263,7 @@ export default {
 ========================================= */
 
 .store-footer {
-  background:
-    linear-gradient(
-      105deg,
-      #04142f,
-      #061d43
-    );
+  background: linear-gradient(105deg, #04142f, #061d43);
 
   color: #c7d5e8;
   font-size: 13px;

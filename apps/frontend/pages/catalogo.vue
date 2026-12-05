@@ -553,7 +553,7 @@ export default {
     logoActual() {
       return (
         this.obtenerImagenPorTipo('logo') ||
-        '/images/novacell.png'
+        '/images/csvCompany.png'
       )
     },
 
@@ -788,7 +788,7 @@ export default {
 
     async obtenerConfiguracionSitio() {
       try {
-        const response = await this.$axios.get('/sitio-publico/configuracion')
+        const response = await this.$axios.get('/publico/sitio-publico/configuracion')
         const data = response.data || {}
         const base = this.configuracionPorDefecto()
 
@@ -807,7 +807,7 @@ export default {
 
     async listarCategorias() {
       try {
-        const response = await this.$axios.get('/categorias/listar')
+        const response = await this.$axios.get('/publico/categorias/listar')
         this.categoriasParametrizadas = this.extraerLista(response.data)
       } catch (error) {
         this.$toast.error('Ha ocurrido un error al cargar las categorías.');
@@ -817,7 +817,7 @@ export default {
     async listarProductos() {
       try {
         const response = await this.$axios.post(
-          '/productos/listar',
+          '/publico/productos/listar',
           {
             paginacion: null,
           }
@@ -838,7 +838,7 @@ export default {
     async listarImagenes() {
       try {
         const response = await this.$axios.get(
-          '/imagenes/listar'
+          '/publico/imagenes/listar'
         )
 
         this.imagenesParametrizadas =
@@ -856,7 +856,7 @@ export default {
     async listarMarcas() {
       try {
         const response = await this.$axios.get(
-          '/marcas/listar'
+          '/publico/marcas/listar'
         )
 
         this.marcasParametrizadas =
@@ -917,7 +917,7 @@ export default {
       }
 
       const mensaje = [
-        `Hola ${this.configuracionSitio.nombre_sitio || 'NovaCell'}, estoy interesado en cotizar el siguiente producto:`,
+        `Hola ${this.configuracionSitio.nombre_sitio || 'CSV Company'}, estoy interesado en cotizar el siguiente producto:`,
         '',
         `Producto: ${producto.title}`,
         `Categoría: ${producto.type}`,
@@ -1102,7 +1102,7 @@ export default {
         .join('\n\n')
 
       const mensaje = [
-        `Hola ${this.configuracionSitio.nombre_sitio || 'NovaCell'}, quiero cotizar estos productos:`,
+        `Hola ${this.configuracionSitio.nombre_sitio || 'CSV Company'}, quiero cotizar estos productos:`,
         '',
         productos,
         '',

@@ -2,7 +2,7 @@
     <div class="clients-workspace">
         <header class="page-heading">
             <div>
-                <span class="eyebrow">SOFTNOVA / RELACIONES COMERCIALES</span>
+                <span class="eyebrow">CSV Company / RELACIONES COMERCIALES</span>
                 <h2>Clientes y cartera<span class="heading-dot">.</span></h2>
                 <p>Conoce a tus clientes. Mantén sus cuentas al día.</p>
             </div>
@@ -51,7 +51,7 @@
                         small>mdi-refresh</v-icon>Actualizar</v-btn>
             </div>
             <div class="directory-filters">
-                <v-text-field v-model="buscar" class="panel-search" placeholder="Buscar nombre, documento o teléfono…"
+                <v-text-field v-uppercase-filter v-model="buscar" class="panel-search" placeholder="Buscar nombre, documento o teléfono…"
                     aria-label="Buscar clientes" outlined rounded dense hide-details clearable
                     prepend-inner-icon="mdi-magnify" /><v-select v-model="filtro" :items="filtros" class="status-filter"
                     label="Mostrar" outlined rounded dense hide-details />
@@ -135,8 +135,11 @@
                         <p>{{ detalle.identificacion }} · {{ detalle.telefono || 'Sin teléfono' }}</p>
                         <v-alert type="info" text>Saldo pendiente:
                             <strong>{{
-                                dinero(detalle.prestamos.reduce((s, p) => s + Number(p.saldo), 0))
-                                }}</strong></v-alert>
+                                dinero(deudaPendiente)
+                                }}</strong>
+                            <v-btn v-if="deudaPendiente > 0 && $can('prestamos.abonar')" small rounded text color="primary"
+                                class="ml-2" @click="abrirAbonoDeuda">Abonar a la deuda</v-btn>
+                        </v-alert>
                         <div class="d-flex flex-wrap align-center mb-3">
                             <div>
                                 <h3>Préstamos y créditos</h3>
@@ -144,7 +147,10 @@
                                     Consulta el saldo y registra los abonos de cada préstamo.
                                 </p>
                             </div>
-                            <v-spacer /><v-btn v-if="detalle.activo && $can('prestamos.crear')" rounded depressed
+                            <v-spacer />
+                            <v-btn v-if="deudaPendiente > 0 && $can('prestamos.abonar')" rounded depressed
+                                color="success" class="mr-2 mb-2" @click="abrirAbonoTotal">Abonar toda la deuda</v-btn>
+                            <v-btn v-if="detalle.activo && $can('prestamos.crear')" rounded depressed
                                 color="primary" @click="
                                     prestamoEditar = null
                                 modalPrestamo = true
@@ -176,7 +182,14 @@
                                     @click="abrirAbono(item)">Abonar</v-btn></template></v-data-table>
                         <h3 class="mt-6 mb-3">Historial de compras</h3>
                         <v-data-table :headers="ventaHeaders" :items="detalle.ventas" :items-per-page="5"
-                            no-data-text="No hay compras asociadas."><template
+                            no-data-text="No hay compras asociadas.">
+                            <template v-slot:item.productos="{ item }">
+                                <v-btn small text color="primary" @click="compraDetalle = item">
+                                    <v-icon left small>mdi-format-list-bulleted</v-icon>Ver productos
+                                    <span v-if="item.detalles && item.detalles.length" class="ml-1">({{ item.detalles.length }})</span>
+                                </v-btn>
+                            </template>
+                            <template
                                 v-slot:item.devolucion_pendiente="{ item }">{{
                                     dinero(item.devolucion_pendiente)
                                 }}</template><template v-slot:item.total="{ item }">{{ dinero(item.total)
@@ -185,15 +198,57 @@
                                 }}</template>
                         </v-data-table>
 
-                        <v-alert type="primary" text><b>Deuda total Tienda: </b>{{ sumaTotal }}</v-alert>
+                        <v-alert type="primary" text><b>Saldo pendiente real: </b>{{ sumaTotal }}</v-alert>
 
                     </template>
                 </v-card-text></v-card></v-dialog>
+        <v-dialog :value="!!compraDetalle" max-width="860" scrollable @input="!$event && (compraDetalle = null)">
+            <v-card v-if="compraDetalle" class="purchase-detail-card">
+                <v-card-title>
+                    <div><div>Productos de la venta</div><small class="purchase-detail-code">{{ compraDetalle.codigo }}</small></div>
+                    <v-spacer />
+                    <v-btn icon aria-label="Cerrar productos de la venta" @click="compraDetalle = null"><v-icon>mdi-close</v-icon></v-btn>
+                </v-card-title>
+                <v-divider />
+                <v-card-text class="pt-5">
+                    <div class="purchase-detail-meta">
+                        <div><small>Cliente</small><strong>{{ compraDetalle.cliente_nombre || (detalle && `${detalle.nombre} ${detalle.apellido || ''}`) || 'Sin nombre' }}</strong></div>
+                        <div><small>Fecha</small><strong>{{ fecha(compraDetalle.created_at) }}</strong></div>
+                        <div><small>Método de pago</small><strong>{{ compraDetalle.metodo_pago }}</strong></div>
+                        <div><small>Registrada por</small><strong>{{ [compraDetalle.usuario && compraDetalle.usuario.nombre, compraDetalle.usuario && compraDetalle.usuario.apellido].filter(Boolean).join(' ') || 'Sin usuario registrado' }}</strong></div>
+                    </div>
+                    <v-alert v-if="compraDetalle.estado !== 'registrada'" type="warning" text dense>Estado de la venta: {{ compraDetalle.estado }}.</v-alert>
+                    <v-simple-table v-if="compraDetalle.detalles && compraDetalle.detalles.length">
+                        <thead><tr><th>Producto</th><th class="text-right">Cantidad</th><th class="text-right">Precio unitario</th><th class="text-right">Subtotal</th></tr></thead>
+                        <tbody>
+                            <tr v-for="producto in compraDetalle.detalles" :key="producto.id">
+                                <td>{{ producto.producto_nombre || 'Producto sin nombre' }}<small v-if="producto.producto_unidad_medida" class="d-block grey--text">{{ producto.producto_unidad_medida }}</small></td>
+                                <td class="text-right">{{ producto.cantidad }}</td>
+                                <td class="text-right text-no-wrap">{{ dinero(producto.precio_unitario) }}</td>
+                                <td class="text-right text-no-wrap">{{ dinero(producto.subtotal) }}</td>
+                            </tr>
+                        </tbody>
+                    </v-simple-table>
+                    <v-alert v-else type="info" text>No hay productos detallados guardados para esta venta.</v-alert>
+                    <div class="purchase-detail-totals">
+                        <span>Subtotal <b>{{ dinero(compraDetalle.subtotal) }}</b></span>
+                        <span v-if="Number(compraDetalle.descuento) > 0">Descuento <b>{{ dinero(compraDetalle.descuento) }}</b></span>
+                        <span class="purchase-detail-total">Total de la venta <b>{{ dinero(compraDetalle.total) }}</b></span>
+                    </div>
+                    <p v-if="compraDetalle.observaciones" class="mt-4 mb-0"><strong>Observaciones:</strong> {{ compraDetalle.observaciones }}</p>
+                </v-card-text>
+                <v-card-actions class="pa-4"><v-spacer /><v-btn text color="primary" @click="compraDetalle = null">Cerrar</v-btn></v-card-actions>
+            </v-card>
+        </v-dialog>
         <v-dialog :value="!!historial" max-width="650" @input="!$event && (historial = null)"><v-card
                 v-if="historial"><v-card-title>Abonos del préstamo #{{ historial.id }}<v-spacer /><v-btn icon
                         aria-label="Cerrar historial"
                         @click="historial = null"><v-icon>mdi-close</v-icon></v-btn></v-card-title><v-card-text>
                     <p>Cuotas: {{ historial.cuotas }} · Interés registrado: {{ historial.interes }}%</p>
+                    <div class="abono-history-summary">
+                        <span>Total abonado <b>{{ dinero((historial.abonos || []).reduce((s, a) => s + Math.round(Number(a.monto) * 100), 0) / 100) }}</b></span>
+                        <span>Saldo actual <b>{{ dinero(historial.saldo) }}</b></span>
+                    </div>
                     <v-list v-if="historial.abonos.length"><v-list-item v-for="a in historial.abonos"
                             :key="a.id"><v-list-item-content><v-list-item-title>{{ dinero(a.monto) }} · {{ a.metodo_pago
                                     }}</v-list-item-title><v-list-item-subtitle>{{ fecha(a.created_at) }} ·
@@ -205,26 +260,35 @@
             <ModalPrestamo v-if="modalPrestamo && detalle" :cliente="detalle" :prestamo="prestamoEditar"
                 @close="modalPrestamo = false" @saved="prestamoGuardado" />
         </v-dialog>
-        <v-dialog v-model="modalAbono" max-width="520" persistent><v-card><v-card-title>Registrar
-                    abono</v-card-title><v-card-text><v-form ref="abonoForm" @submit.prevent="abonar">
-                        <p>Saldo: {{ dinero(prestamo && prestamo.saldo) }}</p>
+        <v-dialog v-model="modalAbono" max-width="520" persistent><v-card><v-card-title>{{ abonoTotal ? 'Abonar a la deuda del cliente' : 'Registrar abono' }}</v-card-title><v-card-text><v-form ref="abonoForm" @submit.prevent="abonar">
+                        <p v-if="abonoTotal && detalle"><b>{{ detalle.nombre }} {{ detalle.apellido }}</b></p>
+                        <v-alert v-if="abonoTotal" type="info" text dense>
+                            Ingresa el valor recibido. Se aplicará primero a los préstamos más antiguos.
+                        </v-alert>
+                        <p v-else>Préstamo #{{ prestamo && prestamo.id }} · {{ detalle && detalle.nombre }} {{ detalle && detalle.apellido }}</p>
+                        <div class="abono-balance-summary">
+                            <div><small>Saldo actual</small><strong>{{ dinero(saldoActualAbono) }}</strong></div>
+                            <div><small>Saldo después del abono</small><strong>{{ montoAbonoValido ? dinero(saldoDespuesAbono) : '—' }}</strong></div>
+                        </div>
+                        <div class="abono-quick-actions">
+                            <v-btn small outlined rounded :disabled="abonando" @click="usarPorcentaje(25)">25 %</v-btn>
+                            <v-btn small outlined rounded :disabled="abonando" @click="usarPorcentaje(50)">50 %</v-btn>
+                            <v-btn small rounded depressed color="primary" :disabled="abonando" @click="usarPorcentaje(100)">Abonar saldo completo</v-btn>
+                        </div>
                         <v-alert v-if="errorAbono" type="error" text>{{ errorAbono }}</v-alert><v-text-field
                             v-model="abono.monto" label="Valor del abono" type="number" min="0.01" step="0.01" outlined
-                            rounded dense :rules="[
-                                (v) =>
-                                    (Number(v) > 0 && Number(v) <= Number(prestamo && prestamo.saldo)) ||
-                                    'Ingresa un valor válido, sin superar el saldo',
-                            ]" /><v-select v-model="abono.metodo_pago"
+                            :disabled="abonando" rounded dense :rules="[validarMontoAbono]" /><v-select v-model="abono.metodo_pago"
                             :items="['efectivo', 'transferencia', 'tarjeta', 'mixto', 'otro']" label="Método de pago"
-                            outlined rounded dense /><v-textarea v-model.trim="abono.observaciones"
-                            label="Observaciones" outlined rounded rows="2"
+                            :disabled="abonando" :rules="[(v) => !!v || 'Selecciona un método de pago']" outlined rounded dense /><v-textarea v-model.trim="abono.observaciones"
+                            :disabled="abonando" label="Observaciones" outlined rounded rows="2"
                             maxlength="1000" /><v-card-actions><v-spacer /><v-btn text :disabled="abonando"
                                 @click="modalAbono = false">Cancelar</v-btn><v-btn type="submit" color="success" rounded
-                                depressed :loading="abonando">Confirmar abono</v-btn></v-card-actions>
+                                depressed :loading="abonando" :disabled="!montoAbonoValido || abonando">Confirmar abono</v-btn></v-card-actions>
                     </v-form></v-card-text></v-card></v-dialog>
     </div>
 </template>
 <script>
+import { generarReferencia } from '~/utils/uuid'
 import ModalPrestamo from '~/components/modulo-parametrizacion/clientes/modalPrestamo.vue'
 import ModalClientes from '~/components/modulo-parametrizacion/clientes/modalClientes.vue'
 export default {
@@ -244,9 +308,11 @@ export default {
         errorDetalle: '',
         request: 0,
         historial: null,
+        compraDetalle: null,
         modalPrestamo: false,
         prestamoEditar: null,
         modalAbono: false,
+        abonoTotal: false,
         prestamo: null,
         abono: {},
         abonando: false,
@@ -278,6 +344,7 @@ export default {
         ],
         ventaHeaders: [
             { text: 'Venta', value: 'codigo' },
+            { text: 'Productos', value: 'productos', sortable: false },
             { text: 'Fecha', value: 'created_at' },
             { text: 'Pago', value: 'metodo_pago' },
             { text: 'Estado', value: 'estado' },
@@ -287,14 +354,26 @@ export default {
     }),
     computed: {
 
-        sumaTotal() {
-            const deuda = (this.detalle?.ventas || [])
-                .filter(v => v.metodo_pago !== 'efectivo')
-                .reduce((s, v) => s + Number(v.total || 0), 0);
-
-            return this.dinero(deuda);
+        prestamosPendientes() {
+            return (this.detalle?.prestamos || []).filter((p) => p.estado === 'pendiente' && Number(p.saldo) > 0)
         },
-
+        deudaPendiente() {
+            return this.prestamosPendientes.reduce((s, p) => s + Math.round(Number(p.saldo) * 100), 0) / 100
+        },
+        sumaTotal() {
+            return this.dinero(this.deudaPendiente)
+        },
+        saldoActualAbono() {
+            return this.abonoTotal
+                ? (this.abono.prestamos || []).reduce((s, p) => s + Math.round(Number(p.monto) * 100), 0) / 100
+                : Number(this.prestamo?.saldo || 0)
+        },
+        saldoDespuesAbono() {
+            return Math.max(0, Math.round(this.saldoActualAbono * 100) - Math.round(Number(this.abono.monto || 0) * 100)) / 100
+        },
+        montoAbonoValido() {
+            return this.validarMontoAbono(this.abono.monto) === true
+        },
         saldoTotal() {
             return this.clientes.reduce((s, c) => s + Number(c.prestamos_sum_saldo || 0), 0)
         },
@@ -318,6 +397,23 @@ export default {
         this.cargar()
     },
     methods: {
+        validarMontoAbono(valor) {
+            const numero = Number(valor)
+            if (!Number.isFinite(numero) || numero <= 0) return 'Ingresa un valor mayor que cero'
+            if (!/^\d+(?:\.\d{1,2})?$/.test(String(valor))) return 'Usa un máximo de dos decimales'
+            if (Math.round(numero * 100) > Math.round(this.saldoActualAbono * 100)) return 'El valor supera el saldo pendiente'
+            return true
+        },
+        usarPorcentaje(porcentaje) {
+            if (this.abonando) return
+            const saldo = this.abonoTotal
+                ? (this.abono.prestamos || []).reduce((s, p) => s + Math.round(Number(p.monto) * 100), 0) / 100
+                : Number(this.prestamo?.saldo || 0)
+            const centavos = Math.round(saldo * 100)
+            if (centavos <= 0) return
+            this.abono.monto = (Math.max(1, Math.round(centavos * porcentaje / 100)) / 100).toFixed(2)
+            this.errorAbono = ''
+        },
         async prestamoGuardado() {
             this.modalPrestamo = false
             await Promise.all([this.ver(this.seleccionado), this.cargar()])
@@ -355,6 +451,7 @@ export default {
             this.cargar()
         },
         async ver(c) {
+            this.compraDetalle = null
             const n = ++this.request
             this.seleccionado = c
             this.modalDetalle = true
@@ -370,13 +467,34 @@ export default {
                 if (n === this.request) this.cargandoDetalle = false
             }
         },
+        abrirAbonoDeuda() {
+            this.abrirAbonoTotal()
+            if (this.modalAbono) this.abono.monto = ''
+        },
+        abrirAbonoTotal() {
+            if (!this.prestamosPendientes.length) return
+            this.abonoTotal = true
+            this.prestamo = null
+            this.abono = {
+                monto: this.deudaPendiente.toFixed(2),
+                metodo_pago: 'efectivo',
+                observaciones: '',
+                prestamos: this.prestamosPendientes.map((p) => ({
+                    id: p.id, monto: p.saldo, referencia: generarReferencia(),
+                })),
+            }
+            this.errorAbono = ''
+            this.modalAbono = true
+            this.$nextTick(() => this.$refs.abonoForm?.resetValidation())
+        },
         abrirAbono(p) {
+            this.abonoTotal = false
             this.prestamo = p
             this.abono = {
                 monto: '',
                 metodo_pago: 'efectivo',
                 observaciones: '',
-                referencia: crypto.randomUUID(),
+                referencia: generarReferencia(),
             }
             this.errorAbono = ''
             this.modalAbono = true
@@ -387,16 +505,27 @@ export default {
             this.abonando = true
             this.errorAbono = ''
             try {
-                await this.$axios.post(
-                    `/clientes/${this.detalle.id}/prestamos/${this.prestamo.id}/abonos`,
+                const respuesta = await this.$axios.post(
+                    this.abonoTotal
+                        ? `/clientes/${this.detalle.id}/abonos-total`
+                        : `/clientes/${this.detalle.id}/prestamos/${this.prestamo.id}/abonos`,
                     this.abono
                 )
                 this.modalAbono = false
-                this.$toast.success('Abono registrado.')
-                await Promise.all([this.ver(this.seleccionado), this.cargar()])
+                const pendientes = respuesta?.data?.prestamos?.some((p) => p.estado === 'pendiente' && Number(p.saldo) > 0)
+                this.$toast.success(this.abonoTotal
+                    ? (pendientes ? 'Abono aplicado a la deuda del cliente.' : 'Toda la deuda quedó pagada.')
+                    : 'Abono registrado correctamente.')
+                try {
+                    await Promise.all([this.ver(this.seleccionado), this.cargar()])
+                    if (this.errorDetalle || this.error) this.$toast.warning('El abono ya se guardó. Actualiza la cuenta para ver los saldos.')
+                } catch (_) {
+                    this.$toast.warning('El abono ya se guardó. Actualiza la cuenta para ver los saldos.')
+                }
             } catch (e) {
                 this.errorAbono =
                     Object.values(e.response?.data?.errors || {}).flat()[0] ||
+                    e.response?.data?.message ||
                     'No se pudo registrar el abono. Puedes reintentar.'
             } finally {
                 this.abonando = false
@@ -406,6 +535,27 @@ export default {
 }
 </script>
 <style scoped>
+.purchase-detail-card { border-radius: 18px !important; }
+.purchase-detail-code { color: #768897; font-size: 12px; }
+.purchase-detail-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px; margin-bottom: 20px; background: #f5f8fa; border-radius: 12px; }
+.purchase-detail-meta small, .purchase-detail-meta strong { display: block; }
+.purchase-detail-meta small { color: #7b8b98; font-size: 11px; margin-bottom: 4px; }
+.purchase-detail-meta strong { color: #284657; font-size: 13px; overflow-wrap: anywhere; }
+.purchase-detail-totals { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 0 auto; max-width: 300px; }
+.purchase-detail-totals span { display: flex; justify-content: space-between; gap: 24px; color: #6b7e8c; }
+.purchase-detail-totals b { color: #254a59; }
+.purchase-detail-totals .purchase-detail-total { padding-top: 12px; border-top: 1px solid #e0e8ee; color: #254a59; font-size: 16px; font-weight: 600; }
+@media (max-width: 400px) { .purchase-detail-meta { grid-template-columns: 1fr; } }
+
+.abono-balance-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border: 1px solid #dde8e8; border-radius: 14px; background: #f5f9f8; margin: 12px 0 16px; }
+.abono-balance-summary small, .abono-balance-summary strong { display: block; }
+.abono-balance-summary small { color: #6a7e88; font-size: 11px; margin-bottom: 4px; }
+.abono-balance-summary strong { color: #174d52; font-size: 18px; overflow-wrap: anywhere; }
+.abono-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.abono-history-summary { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 12px; margin-bottom: 12px; background: #f4f7f9; border-radius: 12px; }
+.abono-history-summary span { color: #657987; font-size: 13px; }
+.abono-history-summary b { color: #23495a; display: block; font-size: 16px; }
+
 .page-heading,
 .panel-card {
     border-radius: 16px !important;

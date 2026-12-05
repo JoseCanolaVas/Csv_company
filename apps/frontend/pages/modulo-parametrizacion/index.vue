@@ -5,7 +5,7 @@
                 <span>Centro de parametrización</span>
                 <h1>Bienvenido</h1>
                 <p>
-                    CHOCOLATINAZO - SOFTNOVA
+                    {{ negocio }}
                 </p>
             </div>
 
@@ -72,11 +72,13 @@
 </template>
 
 <script>
+import { NEGOCIO } from '~/config/release'
 export default {
     layout: 'parametrizacion',
 
     data() {
         return {
+      negocio: NEGOCIO,
             categorias: [],
             productos: [],
             marcas: [],

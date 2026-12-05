@@ -2,7 +2,7 @@
     <div flat class="mb-4">
         <div class="page-heading">
             <div>
-                <span>SOFTNOVA</span>
+                <span>CSV Company</span>
                 <h2>Productos</h2>
                 <p>
                     Panel de parametrizacion de productos, desde acá se gestiona la información visible en el
@@ -52,7 +52,7 @@
                     </v-col>
 
                     <v-col cols="12" md="3">
-                        <v-text-field
+                        <v-text-field v-uppercase-filter
                             v-model="buscar"
                             label="Buscar"
                             prepend-inner-icon="mdi-magnify"
@@ -66,7 +66,7 @@
                     </v-col>
 
                     <v-col cols="12" md="3">
-                        <v-autocomplete
+                        <v-autocomplete v-uppercase-filter
                             v-model="filtros.categoria"
                             :items="categorias"
                             label="Categoría"
@@ -81,7 +81,7 @@
                     </v-col>
 
                     <v-col cols="12" md="2">
-                        <v-autocomplete
+                        <v-autocomplete v-uppercase-filter
                             v-model="filtros.marca"
                             :items="marcas"
                             label="Marca"
@@ -96,7 +96,7 @@
                     </v-col>
 
                     <v-col cols="12" md="2">
-                        <v-autocomplete
+                        <v-autocomplete v-uppercase-filter
                             v-model="filtros.bodega"
                             :items="bodegas"
                             label="Bodega"

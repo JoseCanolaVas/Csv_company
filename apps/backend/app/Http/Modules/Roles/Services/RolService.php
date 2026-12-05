@@ -50,6 +50,9 @@ class RolService
     public function actualizar(int $id, array $data): array
     {
         $rol = Role::where('guard_name', PermissionCatalog::GUARD)->findOrFail($id);
+        if ($rol->name === 'super_admin') {
+            throw ValidationException::withMessages(['rol' => 'El rol del sistema no se puede modificar.']);
+        }
         $datos = $this->validar($data, $id);
         $slug = $datos['slug'] ?: Str::slug($datos['nombre'], '_');
 
@@ -70,6 +73,9 @@ class RolService
     public function agregarPermisos(int $id, array $permisos): array
     {
         $rol = Role::where('guard_name', PermissionCatalog::GUARD)->findOrFail($id);
+        if ($rol->name === 'super_admin') {
+            throw ValidationException::withMessages(['rol' => 'El rol del sistema no se puede modificar.']);
+        }
         $rol->givePermissionTo($this->permisosValidos($permisos));
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
@@ -79,6 +85,9 @@ class RolService
     public function removerPermisos(int $id, array $permisos): array
     {
         $rol = Role::where('guard_name', PermissionCatalog::GUARD)->findOrFail($id);
+        if ($rol->name === 'super_admin') {
+            throw ValidationException::withMessages(['rol' => 'El rol del sistema no se puede modificar.']);
+        }
         $rol->revokePermissionTo($this->permisosValidos($permisos));
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 

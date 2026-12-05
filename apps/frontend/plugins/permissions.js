@@ -39,7 +39,6 @@ export default function (_context, inject) {
         { label: 'Ver clientes', value: 'clientes.ver' },
         { label: 'Crear clientes', value: 'clientes.crear' },
         { label: 'Editar clientes', value: 'clientes.editar' },
-        { label: 'Eliminar clientes', value: 'clientes.eliminar' },
         { label: 'Administrar sitio público', value: 'administrar-sitio' },
     ]
 

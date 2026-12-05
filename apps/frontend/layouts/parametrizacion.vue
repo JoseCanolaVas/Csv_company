@@ -3,13 +3,14 @@
     <v-navigation-drawer v-model="drawer" app :permanent="$vuetify.breakpoint.mdAndUp"
       :temporary="$vuetify.breakpoint.smAndDown" width="245" class="admin-drawer">
       <div class="drawer-mobile-close d-md-none">
-        <v-btn icon color="white" aria-label="Cerrar menú" @click="drawer = false">
+        <v-btn icon color="#334155" aria-label="Cerrar menú" @click="drawer = false">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </div>
 
       <div class="drawer-brand">
-        <img src="/images/softnova-optimized.webp" alt="Softnova">
+        <img src="/images/csvCompany.png" alt="CSV Company">
+        <span class="drawer-brand-caption">Panel de gestión</span>
       </div>
 
       <Sidebar />
@@ -23,12 +24,14 @@
       </v-btn>
 
       <div class="topbar-title">
-        <span>GESTV1 - 2026</span>
-        <small>Chocolatinazo</small>
+        <span>{{ negocio }}</span>
+        <small>Gestión comercial · versión 1.2</small>
       </div>
 
       <v-spacer />
-
+      <v-btn text small class="mr-3 d-none d-sm-flex" color="#155f56" @click="$refs.bienvenida.abrir()">
+        <v-icon left small>mdi-sparkles</v-icon>Versión 1.2
+      </v-btn>
       <div class="topbar-user d-none d-sm-flex">
         <v-avatar size="34" color="primary">
           <span>{{ inicialUsuario }}</span>
@@ -49,18 +52,22 @@
       </v-container>
     </v-main>
 
+    <WelcomeRelease ref="bienvenida" />
     <AppToast />
     <AppPreload />
   </v-app>
 </template>
 
 <script>
+import { NEGOCIO } from '~/config/release'
+import WelcomeRelease from '~/components/WelcomeRelease.vue'
 import Sidebar from '~/components/modulo-parametrizacion/Sidebar.vue'
 import AppToast from '~/components/AppToast.vue'
 import AppPreload from '../components/AppPreload.vue'
 
 export default {
   components: {
+    WelcomeRelease,
     Sidebar,
     AppToast,
     AppPreload,
@@ -68,6 +75,7 @@ export default {
 
   data() {
     return {
+      negocio: NEGOCIO,
       drawer: false,
       usuario: null,
     }
@@ -133,12 +141,16 @@ export default {
 }
 
 .admin-drawer {
-  background:
-    radial-gradient(circle at 18% 8%, rgba(114, 237, 240, .18), transparent 30%),
-    linear-gradient(180deg, #0f2c61 0%, #155f56 42%, #0c5a4f 100%) !important;
-  border-right: 1px solid rgba(255, 255, 255, .12) !important;
-  box-shadow: 12px 0 34px rgba(8, 37, 63, .16);
+  background: linear-gradient(180deg, #f2f3f4 0%, #e8eaed 100%) !important;
+  border-right: 0 !important;
+  box-shadow: 3px 0 12px rgba(25, 28, 33, .04);
   z-index: 210 !important;
+}
+
+::v-deep .v-navigation-drawer__border {
+  width: 3px !important;
+  background: linear-gradient(180deg, #0f2c61 0%, #155f56 42%, #0c5a4f 100%) !important;
+  opacity: 1 !important;
 }
 
 .drawer-mobile-close {
@@ -148,32 +160,33 @@ export default {
 }
 
 .drawer-brand {
-  border-bottom: 1px solid rgba(255, 255, 255, .12);
-  margin: 0 14px 10px;
-  padding: 20px 10px 18px;
+  border-bottom: 1px solid #d9dfe5;
+  margin: 0 20px 18px;
+  padding: 24px 0 20px;
   text-align: center;
 }
 
 .drawer-brand img {
-  height: 112px;
+  display: block;
+  height: 82px;
   margin: 0 auto;
   object-fit: contain;
-  width: 172px;
+  width: 156px;
 }
 
-.drawer-brand span {
-  color: #fff;
+.drawer-brand .drawer-brand-caption {
+  color: #84909c;
   display: block;
-  font-size: 15px;
-  font-weight: 700;
-  margin-top: 8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  margin-top: 12px;
+  text-transform: uppercase;
 }
 
-.drawer-brand small {
-  color: rgba(255, 255, 255, .72);
-  display: block;
-  font-size: 11px;
-  margin-top: 2px;
+::v-deep .v-navigation-drawer__content {
+  scrollbar-width: thin;
+  scrollbar-color: #c6ced6 transparent;
 }
 
 .drawer-bottom {

@@ -21,7 +21,7 @@ class AuthService
         $user = Auth::guard('web')->user();
 
         $tokenResult = $user->createToken(
-            'TokenSoftNova2026'
+            'CSV Company'
         );
 
         $token = $tokenResult->token;

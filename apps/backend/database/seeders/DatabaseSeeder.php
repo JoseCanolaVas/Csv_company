@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionSeeder::class,
             BodegaSeeder::class,
-            UsuarioSeeder::class,
+            DeploymentAdminSeeder::class,
         ]);
     }
 }

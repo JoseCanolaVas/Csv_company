@@ -27,6 +27,7 @@ class UsuarioService
      */
     public function crearUsuario(array $data)
     {
+        $this->validarSuperAdministrador($data);
         $data['password'] = Hash::make($data['password']);
         $data['es_super_admin'] = $data['es_super_admin'] ?? false;
         $roles = $this->resolverRoles($data);
@@ -70,6 +71,7 @@ class UsuarioService
         }
 
         $datosValidados = $validator->validated();
+        $this->validarSuperAdministrador($datosValidados, $usuario);
 
         if (! empty($datosValidados['password'])) {
             $datosValidados['password'] = Hash::make($datosValidados['password']);
@@ -89,6 +91,15 @@ class UsuarioService
         $usuario->syncPermissions($datosValidados['es_super_admin'] ? [] : $permisos);
 
         return $usuario->fresh(['roles', 'permissions']);
+    }
+
+    private function validarSuperAdministrador(array $data, ?User $usuario = null): void
+    {
+        $actor = auth('api')->user();
+        $roles = array_merge($data['roles'] ?? [], [$data['rol'] ?? '']);
+        if (! $actor?->es_super_admin && ($usuario?->es_super_admin || ! empty($data['es_super_admin']) || in_array('super_admin', $roles, true))) {
+            throw ValidationException::withMessages(['roles' => 'Solo un super administrador puede gestionar este acceso.']);
+        }
     }
 
     private function resolverRoles(array $datos): array

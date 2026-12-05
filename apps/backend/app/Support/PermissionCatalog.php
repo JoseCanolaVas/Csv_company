@@ -9,6 +9,10 @@ class PermissionCatalog
     public static function permisos(): array
     {
         return [
+            ['value'=>'panel.ver','label'=>'Ver panel','grupo'=>'Panel'],
+            ['value'=>'categorias.ver','label'=>'Ver categorías','grupo'=>'Categorías'],
+            ['value'=>'categorias.crear','label'=>'Crear categorías','grupo'=>'Categorías'],
+            ['value'=>'categorias.editar','label'=>'Editar categorías','grupo'=>'Categorías'],
             ['value'=>'inventario.ver','label'=>'Ver inventario','grupo'=>'Inventario'],
             ['value'=>'inventario.crear','label'=>'Registrar movimientos de inventario','grupo'=>'Inventario'],
             ['value'=>'prestamos.editar','label'=>'Editar préstamos','grupo'=>'Clientes'],

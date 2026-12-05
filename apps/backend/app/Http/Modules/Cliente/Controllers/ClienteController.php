@@ -20,6 +20,6 @@ class ClienteController extends Controller
     public function actualizarCliente(CrearClienteRequest $request, Cliente $cliente) { return response()->json($this->clienteService->guardar($request->validated(), $cliente)); }
     public function detalle(Cliente $cliente)
     {
-        return response()->json($cliente->load(['prestamos' => fn ($q) => $q->with('abonos')->latest(), 'ventas' => fn ($q) => $q->latest()]));
+        return response()->json($cliente->load(['prestamos' => fn ($q) => $q->with('abonos')->latest(), 'ventas' => fn ($q) => $q->with(['detalles', 'usuario:id,nombre,apellido'])->latest()]));
     }
 }

@@ -30,7 +30,7 @@
             <v-card outlined class="sales-filter-card mb-6">
                 <v-row dense align="center">
                     <v-col cols="12" md="3">
-                        <v-text-field
+                        <v-text-field v-uppercase-filter
                             v-model="filtros.buscar"
                             label="Buscar venta o cliente"
                             prepend-inner-icon="mdi-magnify"
@@ -246,6 +246,10 @@
                         </div>
                     </template>
 
+                    <template v-slot:item.usuario="{ item }">
+                        {{ usuarioVenta(item) }}
+                    </template>
+
                     <template v-slot:item.detalles="{ item }">
                         <v-chip small color="primary" outlined
                             >{{ item.detalles?.length || 0 }} producto(s)</v-chip
@@ -312,6 +316,7 @@
                 <v-divider />
 
                 <v-card-text class="pt-5">
+                    <p class="mb-4"><strong>Registrada por:</strong> {{ usuarioVenta(ventaSeleccionada) }}</p>
                     <v-alert v-if="ventaSeleccionada.estado !== 'registrada'" type="warning" text
                         >Venta {{ ventaSeleccionada.estado }}. {{ ventaSeleccionada.motivo_reversion
                         }}<br />El inventario fue restituido y la deuda asociada cancelada.</v-alert
@@ -521,6 +526,7 @@ export default {
             headers: [
                 { text: 'Código', value: 'codigo' },
                 { text: 'Cliente', value: 'cliente_nombre' },
+                { text: 'Registrada por', value: 'usuario', sortable: false },
                 { text: 'Productos', value: 'detalles', sortable: false },
                 { text: 'Pago', value: 'metodo_pago' },
                 { text: 'Estado', value: 'estado' },
@@ -582,6 +588,11 @@ export default {
     },
 
     methods: {
+        usuarioVenta(venta) {
+            const usuario = venta?.usuario
+            const nombre = [usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ').trim()
+            return nombre || usuario?.email || (venta?.usuario_id ? `Usuario #${venta.usuario_id}` : 'Sin usuario registrado')
+        },
         abrirReversion() {
             this.motivo = ''
             this.recuperados = false

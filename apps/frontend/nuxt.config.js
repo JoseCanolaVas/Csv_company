@@ -10,8 +10,8 @@ export default {
     target: 'static',
 
     head: {
-        titleTemplate: '%s | NovaCell',
-        title: 'NovaCell',
+        titleTemplate: '%s',
+        title: process.env.BUSINESS_NAME || 'Alianza CSV',
 
         htmlAttrs: {
             lang: 'es',
@@ -40,8 +40,8 @@ export default {
         link: [
             {
                 rel: 'icon',
-                type: 'image/x-icon',
-                href: '/favicon.ico',
+                type: 'image/png',
+                href: '/images/csvCompany.png',
             },
         ],
     },
@@ -52,6 +52,7 @@ export default {
 
     plugins: [
         '~/plugins/axios.js',
+        '~/plugins/uppercase-filter.js',
         '~/plugins/permissions.js',
         '~/plugins/toast.js',
         '~/plugins/preload.js'
@@ -69,6 +70,7 @@ export default {
     ],
 
     env: {
+        BUSINESS_NAME: process.env.BUSINESS_NAME || 'Alianza CSV',
         API_URL: apiUrl,
     },
 
@@ -97,10 +99,9 @@ export default {
         middleware: ['auth'],
         prefetchLinks: false,
         extendRoutes(routes, resolve) {
-            const allowed = new Set(['/login', ...serverModules.map(item => item.path)])
+            const allowed = new Set(['/', '/catalogo', '/login', ...serverModules.map(item => item.path)])
             const enabled = routes.filter(route => allowed.has(route.path))
-            routes.splice(0, routes.length, ...enabled,
-                { path: '/', redirect: '/login' },)
+            routes.splice(0, routes.length, ...enabled)
         },
     },
 

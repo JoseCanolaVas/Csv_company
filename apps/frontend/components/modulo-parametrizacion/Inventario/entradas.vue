@@ -14,7 +14,7 @@
 
 			<v-row dense align="center">
 				<v-col cols="12" sm="6" md="3">
-					<v-text-field v-model="filtros.buscar" label="Buscar producto o movimiento"
+					<v-text-field v-uppercase-filter v-model="filtros.buscar" label="Buscar producto o movimiento"
 						prepend-inner-icon="mdi-magnify" outlined dense rounded clearable hide-details />
 				</v-col>
 				<v-col cols="12" sm="6" md="2">

@@ -128,7 +128,7 @@ class Handler extends ExceptionHandler
                 405 => 'El método HTTP no está permitido.',
                 419 => 'La sesión ha expirado.',
                 429 => 'Se realizaron demasiadas solicitudes.',
-                500 => $exception->getMessage() ?: 'Ocurrió un error en el servidor.',
+                500 => 'Ocurrió un error en el servidor.',
                 503 => 'El servicio no está disponible.',
             ];
 

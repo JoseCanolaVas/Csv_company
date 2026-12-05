@@ -2,7 +2,7 @@
   <header class="store-header">
     <v-container class="header-inner">
       <nuxt-link :to="homeTo" class="brand-link" aria-label="Ir al inicio">
-        <img :src="logoSrc" alt="NovaCell" class="brand-logo">
+        <img :src="logoSrc" alt="CSV Company" class="brand-logo">
       </nuxt-link>
 
       <nav class="header-links d-none d-lg-flex" aria-label="Navegación principal">
@@ -39,7 +39,7 @@
 
         <aside class="mobile-menu-panel" aria-label="Menú de navegación móvil">
           <div class="drawer-brand">
-            <img :src="logoSrc" alt="NovaCell" class="drawer-logo">
+            <img :src="logoSrc" alt="CSV Company" class="drawer-logo">
             <v-btn icon color="primary" aria-label="Cerrar menú" @click="drawer = false">
               <v-icon>mdi-close</v-icon>
             </v-btn>
@@ -90,7 +90,7 @@ export default {
   props: {
     logoSrc: {
       type: String,
-      default: '/images/embacolsa-optimized.webp',
+      default: '/images/csvCompany.png',
     },
 
     activeSection: {

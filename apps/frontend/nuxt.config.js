@@ -135,7 +135,9 @@ export default {
         cache: true,
         hardSource: isDev,
         parallel: true,
-        extractCSS: !isDev,
+        // Keep SFC styles in JS chunks; Nuxt 2 static extraction generated a
+        // progress-only CSS file for this deployment and dropped storefront styles.
+        extractCSS: false,
         optimization: {
             splitChunks: {
                 chunks: 'all',

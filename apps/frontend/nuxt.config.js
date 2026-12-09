@@ -2,7 +2,9 @@ import { modules as serverModules } from './config/server-profile'
 import colors from 'vuetify/es5/util/colors'
 
 const isDev = process.env.NODE_ENV !== 'production'
-const apiUrl = process.env.API_URL || '/api'
+// Keep browser requests same-origin. Nuxt proxies /api to BACKEND_URL in dev;
+// production Nginx routes /api to Laravel. This avoids localhost/CORS in builds.
+const apiUrl = '/api'
 const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000'
 
 export default {
